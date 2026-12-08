@@ -55,3 +55,6 @@ __pycache__/
 .pytest_cache/
 .venv/
 venv/
+
+# Terraform provider cache (hundreds of MB)
+.work/
