@@ -1,0 +1,14 @@
+{
+  "pipelineId": "billing_fx_conversion",
+  "taskId": "convert_invoices",
+  "runId": "scheduled__2026-11-26T10:00:00+00:00",
+  "failedAt": "2026-11-26T10:02:44Z",
+  "attempt": 1,
+  "errorMessage": "Traceback (most recent call last):\n  File \"/opt/airflow/dags/billing/fx.py\", line 88, in convert\n    rate = fx_rates[row['currency']]\nKeyError: 'CHF'",
+  "logUrl": "https://airflow.example.com/dags/billing_fx_conversion/grid?task_id=convert_invoices",
+  "attributes": {
+    "dagId": "billing_fx_conversion",
+    "operator": "PythonOperator",
+    "expectedCategory": "CODE_DEFECT"
+  }
+}

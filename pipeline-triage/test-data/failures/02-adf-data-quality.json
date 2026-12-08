@@ -1,0 +1,15 @@
+{
+  "pipelineId": "pl_copy_orders_to_dw",
+  "taskId": "Copy_Orders_Staging",
+  "runId": "6f1c2a7e-3b9d-4c55-9a0e-2f7d8b1c4e90",
+  "failedAt": "2026-11-26T04:31:12Z",
+  "attempt": 1,
+  "errorMessage": "ErrorCode=SqlOperationFailed,'Type=Microsoft.DataTransfer.Common.Shared.HybridDeliveryException,Message=A database operation failed with the following error: 'Violation of PRIMARY KEY constraint 'PK_orders'. Cannot insert duplicate key in object 'dbo.orders'. The duplicate key value is (100234).',Source=Microsoft.DataTransfer.ClientLibrary,'",
+  "logUrl": "https://adf.azure.com/monitoring/pipelineruns/6f1c2a7e-3b9d-4c55-9a0e-2f7d8b1c4e90",
+  "attributes": {
+    "factoryName": "adf-triage-demo",
+    "activityType": "Copy",
+    "activityRunId": "b3d0e8a1-7c44-4f0b-8e2a-91c5d6f7a012",
+    "expectedCategory": "DATA_QUALITY"
+  }
+}

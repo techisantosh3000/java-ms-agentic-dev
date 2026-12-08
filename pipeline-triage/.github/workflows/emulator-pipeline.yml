@@ -1,0 +1,42 @@
+# Build, test and deploy against the AWS emulator (EMULATOR only). Manual start; no secrets, no cloud credentials.
+# Action versions are the major tags ci.yml already uses; they are not pinned to commit SHAs.
+name: emulator-pipeline
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  emulator:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate and mask the job values
+        run: bash scripts/ci/gen_ci_secrets.sh
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_wrapper: false
+      - name: Build the emulator image
+        run: docker build -t aws-emulator infra/emulator
+      - name: Write the secret files
+        run: python3 scripts/secrets/triage_secrets.py init --from-env
+      - name: Run the pipeline stages
+        run: bash scripts/emulator_pipeline.sh
+      - name: Upload the evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: emulator-evidence
+          path: evidence/emulator/
+          if-no-files-found: warn

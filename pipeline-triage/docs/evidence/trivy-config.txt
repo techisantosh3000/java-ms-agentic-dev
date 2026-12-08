@@ -1,0 +1,1 @@
+NOT RUN: trivy not installed

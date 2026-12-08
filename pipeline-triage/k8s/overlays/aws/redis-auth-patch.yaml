@@ -1,0 +1,21 @@
+# Mounts the Redis AUTH token (cluster Secret object) as a file in each Deployment the kustomization targets.
+# The file name is the property key; SPRING_CONFIG_IMPORT adds this directory to the application's imports.
+- op: add
+  path: /spec/template/spec/volumes/-
+  value:
+    name: redis-auth
+    projected:
+      defaultMode: 0444
+      sources:
+        - secret: {name: triage-redis, items: [{key: SPRING_DATA_REDIS_PASSWORD, path: spring.data.redis.password}]}
+- op: add
+  path: /spec/template/spec/containers/0/volumeMounts/-
+  value:
+    name: redis-auth
+    mountPath: /run/redis-auth
+    readOnly: true
+- op: add
+  path: /spec/template/spec/containers/0/env/-
+  value:
+    name: SPRING_CONFIG_IMPORT
+    value: optional:configtree:/run/redis-auth/

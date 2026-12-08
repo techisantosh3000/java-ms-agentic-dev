@@ -1,0 +1,40 @@
+# The platform on local k3s. The namespace and the Secrets triage-db, triage-keycloak, triage-app and triage-s3 are
+# created by Terraform (infra/terraform); apply that first. Deploy an overlay, not this base.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: triage
+
+resources:
+  # ConfigMaps postgres-init and keycloak-realm
+  - ../../infra/local
+  - configmap.yaml
+  # Data tier
+  - postgres.yaml
+  - postgres-backup.yaml
+  - kafka.yaml
+  - redis.yaml
+  - keycloak.yaml
+  - jaeger.yaml
+  - s3-emulator.yaml
+  # Services
+  - ingestion-service.yaml
+  - incident-service.yaml
+  - diagnosis-service.yaml
+  - remediation-service.yaml
+  - notification-service.yaml
+  - api-gateway.yaml
+  - ingress.yaml
+  # Browser UI
+  - bff.yaml
+  - frontend.yaml
+  - ingress-ui.yaml
+  - networkpolicy-ui.yaml
+  # Resilience and isolation
+  - hpa.yaml
+  - pdb.yaml
+  - networkpolicy.yaml
+
+labels:
+  - pairs:
+      app.kubernetes.io/part-of: pipeline-triage
+    includeTemplates: true

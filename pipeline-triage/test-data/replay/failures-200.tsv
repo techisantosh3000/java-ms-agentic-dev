@@ -1,0 +1,200 @@
+0	4	AIRFLOW	inventory_snapshot	wait_for_export	UPSTREAM_DELAY	Sensor wait_for_export timed out after 583 seconds
+1	7	DATABRICKS	customer_360_job	write_delta_gold	TRANSIENT_INFRA	java.net.SocketException: Connection reset while writing log 7210 trace 0xb179e65c
+2	0	AIRFLOW	sales_daily	load_orders	SCHEMA_DRIFT	column "discount_code" does not exist at character 6672 (query id 7a959f10-4a62-cc09-b0e0-ac63db6375ac)
+3	5	ADF	marketing_feed	copy_landing	UPSTREAM_DELAY	file not found in landing zone: feed generated 2026-09-24T21:28:12Z
+4	15	GENERIC	legacy_batch	run	UNCLASSIFIED	process exited with status 326
+5	17	ADF	vendor_ingest	flatten	UNCLASSIFIED	ErrorCode=UserErrorInvalidPayload, activity run f514e33c-2b35-1da1-c282-ca75dc0acbd1
+6	5	ADF	marketing_feed	copy_landing	UPSTREAM_DELAY	file not found in landing zone: feed generated 2026-10-08T02:39:30Z
+7	16	AIRFLOW	geo_lookup	geocode	UNCLASSIFIED	task received SIGTERM, worker heartbeat lost at 2026-10-06T23:25:34Z
+8	13	AIRFLOW	pricing_model	score	CODE_DEFECT	KeyError: 'currency' in transform.py line 6660
+9	6	AIRFLOW	partner_feed_sync	fetch_partner_orders	TRANSIENT_INFRA	503 Server Error: Service Unavailable for url /v2/orders?since=2026-10-25T02:13:48Z (request id deca3bd8-4288-eb0e-2e44-10d691514faf)
+10	10	AIRFLOW	ml_features	build_matrix	RESOURCE_EXHAUSTION	OSError: [Errno 28] No space left on device while spilling block 0x9f5e6de9
+11	4	AIRFLOW	inventory_snapshot	wait_for_export	UPSTREAM_DELAY	Sensor wait_for_export timed out after 3495 seconds
+12	2	ADF	finance_ledger	validate_batch	DATA_QUALITY	expectation failed: 6411 rows with null amount in batch 5096
+13	15	GENERIC	legacy_batch	run	UNCLASSIFIED	process exited with status 828
+14	9	DATABRICKS	clickstream_agg	sessionise	RESOURCE_EXHAUSTION	java.lang.OutOfMemoryError: Java heap space in stage 1721 task 1965
+15	18	GENERIC	adhoc_export	write_tmp	UNCLASSIFIED	could not finalise temporary object szgkhw
+16	3	AIRFLOW	crm_sync	upsert_contacts	DATA_QUALITY	duplicate key value violates unique constraint on contact id 3140
+17	12	AIRFLOW	reporting_export	upload_report	AUTH_PERMISSION	permission denied on bucket path run 8162
+18	16	AIRFLOW	geo_lookup	geocode	UNCLASSIFIED	task received SIGTERM, worker heartbeat lost at 2026-10-19T11:47:02Z
+19	5	ADF	marketing_feed	copy_landing	UPSTREAM_DELAY	file not found in landing zone: feed generated 2026-10-10T11:44:31Z
+20	18	GENERIC	adhoc_export	write_tmp	UNCLASSIFIED	could not finalise temporary object qrqokw
+21	18	GENERIC	adhoc_export	write_tmp	UNCLASSIFIED	could not finalise temporary object vjoppg
+22	10	AIRFLOW	ml_features	build_matrix	RESOURCE_EXHAUSTION	OSError: [Errno 28] No space left on device while spilling block 0xb875a0fa
+23	3	AIRFLOW	crm_sync	upsert_contacts	DATA_QUALITY	duplicate key value violates unique constraint on contact id 7279
+24	18	GENERIC	adhoc_export	write_tmp	UNCLASSIFIED	could not finalise temporary object jmpmji
+25	7	DATABRICKS	customer_360_job	write_delta_gold	TRANSIENT_INFRA	java.net.SocketException: Connection reset while writing log 7463 trace 0xc328a65c
+26	13	AIRFLOW	pricing_model	score	CODE_DEFECT	KeyError: 'currency' in transform.py line 6021
+27	1	DATABRICKS	customer_360_job	merge_silver	SCHEMA_DRIFT	cannot resolve 'region_id' given input columns at 2026-10-31T16:30:49Z
+28	2	ADF	finance_ledger	validate_batch	DATA_QUALITY	expectation failed: 5079 rows with null amount in batch 5758
+29	3	AIRFLOW	crm_sync	upsert_contacts	DATA_QUALITY	duplicate key value violates unique constraint on contact id 2453
+30	16	AIRFLOW	geo_lookup	geocode	UNCLASSIFIED	task received SIGTERM, worker heartbeat lost at 2026-11-03T08:52:06Z
+31	15	GENERIC	legacy_batch	run	UNCLASSIFIED	process exited with status 396
+32	5	ADF	marketing_feed	copy_landing	UPSTREAM_DELAY	file not found in landing zone: feed generated 2026-10-03T15:46:28Z
+33	9	DATABRICKS	clickstream_agg	sessionise	RESOURCE_EXHAUSTION	java.lang.OutOfMemoryError: Java heap space in stage 4370 task 3878
+34	9	DATABRICKS	clickstream_agg	sessionise	RESOURCE_EXHAUSTION	java.lang.OutOfMemoryError: Java heap space in stage 3786 task 8205
+35	11	ADF	hr_payroll	copy_to_lake	AUTH_PERMISSION	403 Forbidden: access denied for the managed identity, activity c1a4d092-7f8f-0cb0-44dc-3e488f2ed74f
+36	10	AIRFLOW	ml_features	build_matrix	RESOURCE_EXHAUSTION	OSError: [Errno 28] No space left on device while spilling block 0xd5169622
+37	18	GENERIC	adhoc_export	write_tmp	UNCLASSIFIED	could not finalise temporary object pvyrpt
+38	15	GENERIC	legacy_batch	run	UNCLASSIFIED	process exited with status 4163
+39	3	AIRFLOW	crm_sync	upsert_contacts	DATA_QUALITY	duplicate key value violates unique constraint on contact id 6902
+40	18	GENERIC	adhoc_export	write_tmp	UNCLASSIFIED	could not finalise temporary object iyyity
+41	10	AIRFLOW	ml_features	build_matrix	RESOURCE_EXHAUSTION	OSError: [Errno 28] No space left on device while spilling block 0x0a9e28bc
+42	15	GENERIC	legacy_batch	run	UNCLASSIFIED	process exited with status 6159
+43	0	AIRFLOW	sales_daily	load_orders	SCHEMA_DRIFT	column "discount_code" does not exist at character 5906 (query id 8bc03123-95d8-979c-9dd3-508541f5ec5e)
+44	5	ADF	marketing_feed	copy_landing	UPSTREAM_DELAY	file not found in landing zone: feed generated 2026-11-13T13:25:08Z
+45	1	DATABRICKS	customer_360_job	merge_silver	SCHEMA_DRIFT	cannot resolve 'region_id' given input columns at 2026-10-16T20:45:23Z
+46	18	GENERIC	adhoc_export	write_tmp	UNCLASSIFIED	could not finalise temporary object koooxt
+47	15	GENERIC	legacy_batch	run	UNCLASSIFIED	process exited with status 7647
+48	10	AIRFLOW	ml_features	build_matrix	RESOURCE_EXHAUSTION	OSError: [Errno 28] No space left on device while spilling block 0x47647f14
+49	3	AIRFLOW	crm_sync	upsert_contacts	DATA_QUALITY	duplicate key value violates unique constraint on contact id 1708
+50	9	DATABRICKS	clickstream_agg	sessionise	RESOURCE_EXHAUSTION	java.lang.OutOfMemoryError: Java heap space in stage 1985 task 2085
+51	11	ADF	hr_payroll	copy_to_lake	AUTH_PERMISSION	403 Forbidden: access denied for the managed identity, activity 04c338cb-2ef7-52ef-33bb-bdc220cffdc9
+52	7	DATABRICKS	customer_360_job	write_delta_gold	TRANSIENT_INFRA	java.net.SocketException: Connection reset while writing log 732 trace 0x349807cf
+53	1	DATABRICKS	customer_360_job	merge_silver	SCHEMA_DRIFT	cannot resolve 'region_id' given input columns at 2026-09-30T06:16:46Z
+54	18	GENERIC	adhoc_export	write_tmp	UNCLASSIFIED	could not finalise temporary object snynqh
+55	0	AIRFLOW	sales_daily	load_orders	SCHEMA_DRIFT	column "discount_code" does not exist at character 4582 (query id 22f6d46b-b1c0-96d5-28f3-241eb7174bcf)
+56	17	ADF	vendor_ingest	flatten	UNCLASSIFIED	ErrorCode=UserErrorInvalidPayload, activity run 57e2ff5f-5658-cb04-efd1-fe4ffc20b268
+57	6	AIRFLOW	partner_feed_sync	fetch_partner_orders	TRANSIENT_INFRA	503 Server Error: Service Unavailable for url /v2/orders?since=2026-11-06T13:18:35Z (request id c75374f7-29aa-ebd8-853e-db57a2143f8e)
+58	18	GENERIC	adhoc_export	write_tmp	UNCLASSIFIED	could not finalise temporary object hvptxm
+59	11	ADF	hr_payroll	copy_to_lake	AUTH_PERMISSION	403 Forbidden: access denied for the managed identity, activity b957f21e-ee31-355c-bc25-26cf326611e4
+60	5	ADF	marketing_feed	copy_landing	UPSTREAM_DELAY	file not found in landing zone: feed generated 2026-10-29T14:29:04Z
+61	5	ADF	marketing_feed	copy_landing	UPSTREAM_DELAY	file not found in landing zone: feed generated 2026-11-11T03:49:32Z
+62	12	AIRFLOW	reporting_export	upload_report	AUTH_PERMISSION	permission denied on bucket path run 6358
+63	0	AIRFLOW	sales_daily	load_orders	SCHEMA_DRIFT	column "discount_code" does not exist at character 1546 (query id 3542b18b-316d-48ab-ca1e-e53779a94847)
+64	4	AIRFLOW	inventory_snapshot	wait_for_export	UPSTREAM_DELAY	Sensor wait_for_export timed out after 5885 seconds
+65	7	DATABRICKS	customer_360_job	write_delta_gold	TRANSIENT_INFRA	java.net.SocketException: Connection reset while writing log 381 trace 0x06792702
+66	11	ADF	hr_payroll	copy_to_lake	AUTH_PERMISSION	403 Forbidden: access denied for the managed identity, activity 998c956e-85e4-8946-9d40-f306ff46059c
+67	11	ADF	hr_payroll	copy_to_lake	AUTH_PERMISSION	403 Forbidden: access denied for the managed identity, activity 3bc09ba4-6a35-5ed3-c323-0e038787e818
+68	16	AIRFLOW	geo_lookup	geocode	UNCLASSIFIED	task received SIGTERM, worker heartbeat lost at 2026-10-13T20:40:11Z
+69	5	ADF	marketing_feed	copy_landing	UPSTREAM_DELAY	file not found in landing zone: feed generated 2026-11-02T09:02:04Z
+70	0	AIRFLOW	sales_daily	load_orders	SCHEMA_DRIFT	column "discount_code" does not exist at character 263 (query id 58075f26-9c93-2cec-fa3a-ea0a5b7b4852)
+71	8	ADF	finance_ledger	publish_marts	TRANSIENT_INFRA	request throttled by the warehouse, retry after 2457 ms
+72	5	ADF	marketing_feed	copy_landing	UPSTREAM_DELAY	file not found in landing zone: feed generated 2026-10-09T15:53:53Z
+73	16	AIRFLOW	geo_lookup	geocode	UNCLASSIFIED	task received SIGTERM, worker heartbeat lost at 2026-10-09T00:33:57Z
+74	17	ADF	vendor_ingest	flatten	UNCLASSIFIED	ErrorCode=UserErrorInvalidPayload, activity run 72d51c5e-9826-f5a2-fa38-8e72387cd149
+75	4	AIRFLOW	inventory_snapshot	wait_for_export	UPSTREAM_DELAY	Sensor wait_for_export timed out after 3703 seconds
+76	12	AIRFLOW	reporting_export	upload_report	AUTH_PERMISSION	permission denied on bucket path run 1518
+77	7	DATABRICKS	customer_360_job	write_delta_gold	TRANSIENT_INFRA	java.net.SocketException: Connection reset while writing log 5464 trace 0x1a292e46
+78	0	AIRFLOW	sales_daily	load_orders	SCHEMA_DRIFT	column "discount_code" does not exist at character 8573 (query id ef565c3d-1d63-a4b5-4776-06cb09041033)
+79	10	AIRFLOW	ml_features	build_matrix	RESOURCE_EXHAUSTION	OSError: [Errno 28] No space left on device while spilling block 0x59235e52
+80	8	ADF	finance_ledger	publish_marts	TRANSIENT_INFRA	request throttled by the warehouse, retry after 2946 ms
+81	14	DATABRICKS	returns_etl	enrich	CODE_DEFECT	java.lang.NullPointerException at Enrich.apply(Enrich.java:4187)
+82	1	DATABRICKS	customer_360_job	merge_silver	SCHEMA_DRIFT	cannot resolve 'region_id' given input columns at 2026-10-25T20:58:03Z
+83	7	DATABRICKS	customer_360_job	write_delta_gold	TRANSIENT_INFRA	java.net.SocketException: Connection reset while writing log 2868 trace 0xf2d9e8b3
+84	0	AIRFLOW	sales_daily	load_orders	SCHEMA_DRIFT	column "discount_code" does not exist at character 6580 (query id 18714ac0-f135-d8ae-dc4c-c04298a99cea)
+85	9	DATABRICKS	clickstream_agg	sessionise	RESOURCE_EXHAUSTION	java.lang.OutOfMemoryError: Java heap space in stage 5026 task 6825
+86	2	ADF	finance_ledger	validate_batch	DATA_QUALITY	expectation failed: 6953 rows with null amount in batch 5931
+87	12	AIRFLOW	reporting_export	upload_report	AUTH_PERMISSION	permission denied on bucket path run 3174
+88	0	AIRFLOW	sales_daily	load_orders	SCHEMA_DRIFT	column "discount_code" does not exist at character 4631 (query id f0af35c3-f179-cd13-4cea-1a98fdc28b98)
+89	6	AIRFLOW	partner_feed_sync	fetch_partner_orders	TRANSIENT_INFRA	503 Server Error: Service Unavailable for url /v2/orders?since=2026-10-13T05:25:23Z (request id 1285dcc5-e4e4-8d34-a5fa-889232df062b)
+90	18	GENERIC	adhoc_export	write_tmp	UNCLASSIFIED	could not finalise temporary object zxlnwh
+91	3	AIRFLOW	crm_sync	upsert_contacts	DATA_QUALITY	duplicate key value violates unique constraint on contact id 19
+92	11	ADF	hr_payroll	copy_to_lake	AUTH_PERMISSION	403 Forbidden: access denied for the managed identity, activity c9389c18-b868-c3d9-a020-4bcb4ca1c59a
+93	5	ADF	marketing_feed	copy_landing	UPSTREAM_DELAY	file not found in landing zone: feed generated 2026-10-29T09:33:14Z
+94	1	DATABRICKS	customer_360_job	merge_silver	SCHEMA_DRIFT	cannot resolve 'region_id' given input columns at 2026-10-19T21:22:37Z
+95	5	ADF	marketing_feed	copy_landing	UPSTREAM_DELAY	file not found in landing zone: feed generated 2026-10-08T09:30:36Z
+96	11	ADF	hr_payroll	copy_to_lake	AUTH_PERMISSION	403 Forbidden: access denied for the managed identity, activity 41987f13-5153-d7de-5c03-1df006485f0d
+97	18	GENERIC	adhoc_export	write_tmp	UNCLASSIFIED	could not finalise temporary object golpwp
+98	0	AIRFLOW	sales_daily	load_orders	SCHEMA_DRIFT	column "discount_code" does not exist at character 6658 (query id 4c935d57-c2d7-78f0-42e5-df0b3b024faa)
+99	7	DATABRICKS	customer_360_job	write_delta_gold	TRANSIENT_INFRA	java.net.SocketException: Connection reset while writing log 8397 trace 0x611261fc
+100	11	ADF	hr_payroll	copy_to_lake	AUTH_PERMISSION	403 Forbidden: access denied for the managed identity, activity 9942ec6a-62a2-6058-a4dc-f06a9d69830b
+101	17	ADF	vendor_ingest	flatten	UNCLASSIFIED	ErrorCode=UserErrorInvalidPayload, activity run 4bae7c2a-083f-2baa-7b26-6ed49a638b2e
+102	5	ADF	marketing_feed	copy_landing	UPSTREAM_DELAY	file not found in landing zone: feed generated 2026-10-27T04:46:41Z
+103	12	AIRFLOW	reporting_export	upload_report	AUTH_PERMISSION	permission denied on bucket path run 8391
+104	8	ADF	finance_ledger	publish_marts	TRANSIENT_INFRA	request throttled by the warehouse, retry after 3822 ms
+105	18	GENERIC	adhoc_export	write_tmp	UNCLASSIFIED	could not finalise temporary object hignyo
+106	14	DATABRICKS	returns_etl	enrich	CODE_DEFECT	java.lang.NullPointerException at Enrich.apply(Enrich.java:3388)
+107	10	AIRFLOW	ml_features	build_matrix	RESOURCE_EXHAUSTION	OSError: [Errno 28] No space left on device while spilling block 0x0179bac2
+108	4	AIRFLOW	inventory_snapshot	wait_for_export	UPSTREAM_DELAY	Sensor wait_for_export timed out after 1126 seconds
+109	7	DATABRICKS	customer_360_job	write_delta_gold	TRANSIENT_INFRA	java.net.SocketException: Connection reset while writing log 5442 trace 0xc51ce4f0
+110	15	GENERIC	legacy_batch	run	UNCLASSIFIED	process exited with status 6911
+111	6	AIRFLOW	partner_feed_sync	fetch_partner_orders	TRANSIENT_INFRA	503 Server Error: Service Unavailable for url /v2/orders?since=2026-10-23T20:51:40Z (request id 31f7318a-8093-bd13-01d3-0c3c668b4c18)
+112	2	ADF	finance_ledger	validate_batch	DATA_QUALITY	expectation failed: 7977 rows with null amount in batch 2788
+113	14	DATABRICKS	returns_etl	enrich	CODE_DEFECT	java.lang.NullPointerException at Enrich.apply(Enrich.java:7272)
+114	3	AIRFLOW	crm_sync	upsert_contacts	DATA_QUALITY	duplicate key value violates unique constraint on contact id 3735
+115	8	ADF	finance_ledger	publish_marts	TRANSIENT_INFRA	request throttled by the warehouse, retry after 6277 ms
+116	13	AIRFLOW	pricing_model	score	CODE_DEFECT	KeyError: 'currency' in transform.py line 5892
+117	16	AIRFLOW	geo_lookup	geocode	UNCLASSIFIED	task received SIGTERM, worker heartbeat lost at 2026-10-26T10:46:18Z
+118	17	ADF	vendor_ingest	flatten	UNCLASSIFIED	ErrorCode=UserErrorInvalidPayload, activity run f8e4e078-4299-a307-47bb-eb7d02829efc
+119	2	ADF	finance_ledger	validate_batch	DATA_QUALITY	expectation failed: 6359 rows with null amount in batch 8261
+120	8	ADF	finance_ledger	publish_marts	TRANSIENT_INFRA	request throttled by the warehouse, retry after 6156 ms
+121	0	AIRFLOW	sales_daily	load_orders	SCHEMA_DRIFT	column "discount_code" does not exist at character 8335 (query id d262509a-df74-35a3-3d06-0c7ae9dc2543)
+122	3	AIRFLOW	crm_sync	upsert_contacts	DATA_QUALITY	duplicate key value violates unique constraint on contact id 5330
+123	1	DATABRICKS	customer_360_job	merge_silver	SCHEMA_DRIFT	cannot resolve 'region_id' given input columns at 2026-11-04T11:48:05Z
+124	16	AIRFLOW	geo_lookup	geocode	UNCLASSIFIED	task received SIGTERM, worker heartbeat lost at 2026-11-08T09:48:20Z
+125	4	AIRFLOW	inventory_snapshot	wait_for_export	UPSTREAM_DELAY	Sensor wait_for_export timed out after 5090 seconds
+126	2	ADF	finance_ledger	validate_batch	DATA_QUALITY	expectation failed: 1863 rows with null amount in batch 8358
+127	7	DATABRICKS	customer_360_job	write_delta_gold	TRANSIENT_INFRA	java.net.SocketException: Connection reset while writing log 2601 trace 0x8c877422
+128	4	AIRFLOW	inventory_snapshot	wait_for_export	UPSTREAM_DELAY	Sensor wait_for_export timed out after 2085 seconds
+129	17	ADF	vendor_ingest	flatten	UNCLASSIFIED	ErrorCode=UserErrorInvalidPayload, activity run 22c6a977-aa96-fa60-2c03-b3eacb0e21e4
+130	1	DATABRICKS	customer_360_job	merge_silver	SCHEMA_DRIFT	cannot resolve 'region_id' given input columns at 2026-09-28T04:15:32Z
+131	16	AIRFLOW	geo_lookup	geocode	UNCLASSIFIED	task received SIGTERM, worker heartbeat lost at 2026-10-11T22:36:16Z
+132	14	DATABRICKS	returns_etl	enrich	CODE_DEFECT	java.lang.NullPointerException at Enrich.apply(Enrich.java:7078)
+133	5	ADF	marketing_feed	copy_landing	UPSTREAM_DELAY	file not found in landing zone: feed generated 2026-11-10T15:22:45Z
+134	7	DATABRICKS	customer_360_job	write_delta_gold	TRANSIENT_INFRA	java.net.SocketException: Connection reset while writing log 4174 trace 0x40eee65b
+135	18	GENERIC	adhoc_export	write_tmp	UNCLASSIFIED	could not finalise temporary object mzqolz
+136	14	DATABRICKS	returns_etl	enrich	CODE_DEFECT	java.lang.NullPointerException at Enrich.apply(Enrich.java:4494)
+137	11	ADF	hr_payroll	copy_to_lake	AUTH_PERMISSION	403 Forbidden: access denied for the managed identity, activity 402c781f-bd6e-726f-70cc-ffccbb994959
+138	15	GENERIC	legacy_batch	run	UNCLASSIFIED	process exited with status 5352
+139	10	AIRFLOW	ml_features	build_matrix	RESOURCE_EXHAUSTION	OSError: [Errno 28] No space left on device while spilling block 0xf2ed2097
+140	11	ADF	hr_payroll	copy_to_lake	AUTH_PERMISSION	403 Forbidden: access denied for the managed identity, activity f5a22ab9-dfcc-9ee3-3a1d-87f8cdb15fb9
+141	10	AIRFLOW	ml_features	build_matrix	RESOURCE_EXHAUSTION	OSError: [Errno 28] No space left on device while spilling block 0x180fe8a9
+142	14	DATABRICKS	returns_etl	enrich	CODE_DEFECT	java.lang.NullPointerException at Enrich.apply(Enrich.java:7410)
+143	14	DATABRICKS	returns_etl	enrich	CODE_DEFECT	java.lang.NullPointerException at Enrich.apply(Enrich.java:4172)
+144	0	AIRFLOW	sales_daily	load_orders	SCHEMA_DRIFT	column "discount_code" does not exist at character 5632 (query id fdf530fa-37f5-1755-c5b4-1e2b90f7c8c6)
+145	4	AIRFLOW	inventory_snapshot	wait_for_export	UPSTREAM_DELAY	Sensor wait_for_export timed out after 488 seconds
+146	7	DATABRICKS	customer_360_job	write_delta_gold	TRANSIENT_INFRA	java.net.SocketException: Connection reset while writing log 4382 trace 0x65c5f2ef
+147	4	AIRFLOW	inventory_snapshot	wait_for_export	UPSTREAM_DELAY	Sensor wait_for_export timed out after 1444 seconds
+148	4	AIRFLOW	inventory_snapshot	wait_for_export	UPSTREAM_DELAY	Sensor wait_for_export timed out after 4375 seconds
+149	6	AIRFLOW	partner_feed_sync	fetch_partner_orders	TRANSIENT_INFRA	503 Server Error: Service Unavailable for url /v2/orders?since=2026-10-01T18:30:49Z (request id 7f3b0569-1765-72e1-4b63-1a067c53ec40)
+150	1	DATABRICKS	customer_360_job	merge_silver	SCHEMA_DRIFT	cannot resolve 'region_id' given input columns at 2026-11-03T06:17:45Z
+151	17	ADF	vendor_ingest	flatten	UNCLASSIFIED	ErrorCode=UserErrorInvalidPayload, activity run a6700750-0965-dd25-37b1-06e6a8e9772c
+152	12	AIRFLOW	reporting_export	upload_report	AUTH_PERMISSION	permission denied on bucket path run 8844
+153	12	AIRFLOW	reporting_export	upload_report	AUTH_PERMISSION	permission denied on bucket path run 2251
+154	18	GENERIC	adhoc_export	write_tmp	UNCLASSIFIED	could not finalise temporary object ghjzqu
+155	16	AIRFLOW	geo_lookup	geocode	UNCLASSIFIED	task received SIGTERM, worker heartbeat lost at 2026-10-22T08:17:05Z
+156	13	AIRFLOW	pricing_model	score	CODE_DEFECT	KeyError: 'currency' in transform.py line 1101
+157	6	AIRFLOW	partner_feed_sync	fetch_partner_orders	TRANSIENT_INFRA	503 Server Error: Service Unavailable for url /v2/orders?since=2026-11-07T18:05:36Z (request id 43940b58-d76f-e1f2-1d45-fa49eab99699)
+158	7	DATABRICKS	customer_360_job	write_delta_gold	TRANSIENT_INFRA	java.net.SocketException: Connection reset while writing log 1981 trace 0xcca7fd89
+159	4	AIRFLOW	inventory_snapshot	wait_for_export	UPSTREAM_DELAY	Sensor wait_for_export timed out after 7766 seconds
+160	13	AIRFLOW	pricing_model	score	CODE_DEFECT	KeyError: 'currency' in transform.py line 5479
+161	18	GENERIC	adhoc_export	write_tmp	UNCLASSIFIED	could not finalise temporary object pqopjn
+162	11	ADF	hr_payroll	copy_to_lake	AUTH_PERMISSION	403 Forbidden: access denied for the managed identity, activity d6f952d1-0faf-65b6-1e9b-5770c938801d
+163	7	DATABRICKS	customer_360_job	write_delta_gold	TRANSIENT_INFRA	java.net.SocketException: Connection reset while writing log 637 trace 0xd11dc16d
+164	7	DATABRICKS	customer_360_job	write_delta_gold	TRANSIENT_INFRA	java.net.SocketException: Connection reset while writing log 1862 trace 0x9e307ada
+165	10	AIRFLOW	ml_features	build_matrix	RESOURCE_EXHAUSTION	OSError: [Errno 28] No space left on device while spilling block 0x37be5d2a
+166	2	ADF	finance_ledger	validate_batch	DATA_QUALITY	expectation failed: 8888 rows with null amount in batch 7267
+167	2	ADF	finance_ledger	validate_batch	DATA_QUALITY	expectation failed: 8618 rows with null amount in batch 829
+168	8	ADF	finance_ledger	publish_marts	TRANSIENT_INFRA	request throttled by the warehouse, retry after 2531 ms
+169	3	AIRFLOW	crm_sync	upsert_contacts	DATA_QUALITY	duplicate key value violates unique constraint on contact id 6391
+170	4	AIRFLOW	inventory_snapshot	wait_for_export	UPSTREAM_DELAY	Sensor wait_for_export timed out after 3027 seconds
+171	1	DATABRICKS	customer_360_job	merge_silver	SCHEMA_DRIFT	cannot resolve 'region_id' given input columns at 2026-10-02T09:08:22Z
+172	10	AIRFLOW	ml_features	build_matrix	RESOURCE_EXHAUSTION	OSError: [Errno 28] No space left on device while spilling block 0x5452bb9f
+173	1	DATABRICKS	customer_360_job	merge_silver	SCHEMA_DRIFT	cannot resolve 'region_id' given input columns at 2026-10-30T22:56:09Z
+174	9	DATABRICKS	clickstream_agg	sessionise	RESOURCE_EXHAUSTION	java.lang.OutOfMemoryError: Java heap space in stage 4996 task 734
+175	13	AIRFLOW	pricing_model	score	CODE_DEFECT	KeyError: 'currency' in transform.py line 333
+176	13	AIRFLOW	pricing_model	score	CODE_DEFECT	KeyError: 'currency' in transform.py line 7950
+177	4	AIRFLOW	inventory_snapshot	wait_for_export	UPSTREAM_DELAY	Sensor wait_for_export timed out after 6398 seconds
+178	3	AIRFLOW	crm_sync	upsert_contacts	DATA_QUALITY	duplicate key value violates unique constraint on contact id 4386
+179	8	ADF	finance_ledger	publish_marts	TRANSIENT_INFRA	request throttled by the warehouse, retry after 5086 ms
+180	17	ADF	vendor_ingest	flatten	UNCLASSIFIED	ErrorCode=UserErrorInvalidPayload, activity run 8a033679-b861-30b3-6834-82afbd352682
+181	16	AIRFLOW	geo_lookup	geocode	UNCLASSIFIED	task received SIGTERM, worker heartbeat lost at 2026-09-26T22:50:10Z
+182	9	DATABRICKS	clickstream_agg	sessionise	RESOURCE_EXHAUSTION	java.lang.OutOfMemoryError: Java heap space in stage 4752 task 6590
+183	2	ADF	finance_ledger	validate_batch	DATA_QUALITY	expectation failed: 4880 rows with null amount in batch 1748
+184	14	DATABRICKS	returns_etl	enrich	CODE_DEFECT	java.lang.NullPointerException at Enrich.apply(Enrich.java:5581)
+185	1	DATABRICKS	customer_360_job	merge_silver	SCHEMA_DRIFT	cannot resolve 'region_id' given input columns at 2026-09-22T02:54:07Z
+186	7	DATABRICKS	customer_360_job	write_delta_gold	TRANSIENT_INFRA	java.net.SocketException: Connection reset while writing log 270 trace 0x99c0cad6
+187	13	AIRFLOW	pricing_model	score	CODE_DEFECT	KeyError: 'currency' in transform.py line 26
+188	11	ADF	hr_payroll	copy_to_lake	AUTH_PERMISSION	403 Forbidden: access denied for the managed identity, activity 6ce889e6-8832-5814-37cc-c3f31ec7fec2
+189	15	GENERIC	legacy_batch	run	UNCLASSIFIED	process exited with status 2781
+190	5	ADF	marketing_feed	copy_landing	UPSTREAM_DELAY	file not found in landing zone: feed generated 2026-10-18T21:36:18Z
+191	3	AIRFLOW	crm_sync	upsert_contacts	DATA_QUALITY	duplicate key value violates unique constraint on contact id 918
+192	17	ADF	vendor_ingest	flatten	UNCLASSIFIED	ErrorCode=UserErrorInvalidPayload, activity run d22e49df-f6fb-4d29-3063-e8176667681e
+193	10	AIRFLOW	ml_features	build_matrix	RESOURCE_EXHAUSTION	OSError: [Errno 28] No space left on device while spilling block 0x77f861e1
+194	9	DATABRICKS	clickstream_agg	sessionise	RESOURCE_EXHAUSTION	java.lang.OutOfMemoryError: Java heap space in stage 2234 task 8640
+195	3	AIRFLOW	crm_sync	upsert_contacts	DATA_QUALITY	duplicate key value violates unique constraint on contact id 550
+196	13	AIRFLOW	pricing_model	score	CODE_DEFECT	KeyError: 'currency' in transform.py line 8873
+197	16	AIRFLOW	geo_lookup	geocode	UNCLASSIFIED	task received SIGTERM, worker heartbeat lost at 2026-10-22T01:56:59Z
+198	7	DATABRICKS	customer_360_job	write_delta_gold	TRANSIENT_INFRA	java.net.SocketException: Connection reset while writing log 7664 trace 0x4fa87e3d
+199	3	AIRFLOW	crm_sync	upsert_contacts	DATA_QUALITY	duplicate key value violates unique constraint on contact id 2867

@@ -1,0 +1,14 @@
+{
+  "pipelineId": "marketing_seed",
+  "taskId": "dbt_seed",
+  "runId": "manual__2026-11-26T13:45:00+00:00",
+  "failedAt": "2026-11-26T13:47:30Z",
+  "attempt": 1,
+  "errorMessage": "Task exited with return code Negsignal.SIGKILL while running the dbt seed step",
+  "logUrl": "https://ci.example.com/jobs/marketing_seed/builds/77/console",
+  "attributes": {
+    "runner": "cron-on-vm",
+    "note": "matches no rule; diagnosed by the LLM, or FALLBACK/UNKNOWN when the LLM is down",
+    "expectedCategory": "UNKNOWN"
+  }
+}

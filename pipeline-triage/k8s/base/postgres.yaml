@@ -1,0 +1,125 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres
+spec:
+  selector:
+    app.kubernetes.io/name: postgres
+  ports:
+    - name: postgres
+      port: 5432
+      targetPort: postgres
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: postgres
+spec:
+  serviceName: postgres
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: postgres
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: postgres
+    spec:
+      enableServiceLinks: false
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+        runAsUser: 70
+        runAsGroup: 70
+        fsGroup: 70
+      containers:
+        - name: postgres
+          image: postgres:16-alpine
+          ports:
+            - name: postgres
+              containerPort: 5432
+          env:
+            # A path, not a value; the init script reads the role passwords from the same directory.
+            - name: POSTGRES_PASSWORD_FILE
+              value: /run/secrets/POSTGRES_PASSWORD
+            - name: POSTGRES_USER
+              value: postgres
+            - name: PGDATA
+              value: /var/lib/postgresql/data/pgdata
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: "1"
+              memory: 384Mi
+          # TCP, because the temporary server used during initialisation listens on the Unix socket only.
+          readinessProbe:
+            exec:
+              command: ["pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "postgres"]
+            periodSeconds: 5
+            timeoutSeconds: 3
+          livenessProbe:
+            exec:
+              command: ["pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "postgres"]
+            initialDelaySeconds: 60
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 6
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: secrets
+              mountPath: /run/secrets
+              readOnly: true
+            - name: tmp
+              mountPath: /tmp
+            - name: run
+              mountPath: /var/run/postgresql
+            - name: data
+              mountPath: /var/lib/postgresql/data
+            - name: init
+              mountPath: /docker-entrypoint-initdb.d
+              readOnly: true
+            - name: init-sql
+              mountPath: /opt/triage
+              readOnly: true
+      volumes:
+        - name: secrets
+          projected:
+            defaultMode: 0444
+            sources:
+              - secret: {name: triage-db, items: [{key: POSTGRES_PASSWORD, path: POSTGRES_PASSWORD}, {key: INCIDENT_DB_PASSWORD, path: INCIDENT_DB_PASSWORD}, {key: DIAGNOSIS_DB_PASSWORD, path: DIAGNOSIS_DB_PASSWORD}, {key: REMEDIATION_DB_PASSWORD, path: REMEDIATION_DB_PASSWORD}, {key: NOTIFICATION_DB_PASSWORD, path: NOTIFICATION_DB_PASSWORD}]}
+        - name: tmp
+          emptyDir: {}
+        - name: run
+          emptyDir: {}
+        # Only the shell wrapper is run by the image; it reads the SQL file from the second mount.
+        - name: init
+          configMap:
+            name: postgres-init
+            items:
+              - key: 01-init-databases.sh
+                path: 01-init-databases.sh
+        - name: init-sql
+          configMap:
+            name: postgres-init
+            items:
+              - key: init-databases.sql
+                path: init-databases.sql
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+        labels:
+          app.kubernetes.io/part-of: pipeline-triage
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        storageClassName: local-path
+        resources:
+          requests:
+            storage: 1Gi

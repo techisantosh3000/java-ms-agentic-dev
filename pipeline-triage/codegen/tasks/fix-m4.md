@@ -1,0 +1,7 @@
+Gate M4 did not pass. Read ONLY the tail of the newest file matching logs/m4-verify-*.log (the lines starting TESTS, INTEGRATION, BDD, COVERAGE and the per-module coverage table) and docs/checkpoints/M4.md. Fix exactly what failed, nothing else:
+- COVERAGE FAIL or a module below 60%: add focused unit tests for the uncovered classes of that module (read its target/site/jacoco/jacoco.csv, pick the classes with the most missed instructions). Do not lower the threshold, do not exclude packages, do not edit pom.xml.
+- TESTS FAIL: read the failing report in <module>/target/surefire-reports or failsafe-reports, find the root cause, fix the code or the test (never delete or weaken a test).
+- INTEGRATION FAIL with no *IT tests run: check the failsafe plugin runs *IT classes in `mvn verify` and that Testcontainers can reach Docker (Rancher Desktop npipe); fix test config, not the pom unless it is the only way, and then say so.
+- BDD FAIL: make sure each Cucumber runner class and its .feature files are under src/test, run in `mvn verify`, and cover scenarios S1-S20 listed in docs/test-scenarios.md.
+- docs/test-scenarios.md missing S-ids: add the missing scenarios.
+Finish by running `mvn -B -ntp -q test` (unit tests only, no Docker). Do NOT run `mvn verify`; the user runs scripts\evidence.ps1 -M4 afterwards. Append a dated line to the Log in docs/STATUS.md. Edit existing files in place and create new files only when missing.

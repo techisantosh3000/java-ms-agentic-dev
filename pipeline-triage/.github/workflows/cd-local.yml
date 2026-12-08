@@ -1,0 +1,156 @@
+# OPTIONAL. Deploys the images published by CI to the local k3s of a self-hosted runner. It requires an
+# org-approved self-hosted runner (labels: self-hosted, windows, rancher) registered on a PRIVATE repository; never
+# attach such a runner to a public repository. The default CD is scripts/deploy-local.ps1.
+#
+# Without that runner the job stays queued: disable the workflow in the Actions tab.
+# On the runner: Rancher Desktop with Kubernetes, kubectl, kustomize (winget install Kubernetes.kustomize) and
+# docker and python, running as a user whose kubeconfig has the context rancher-desktop. The namespace and secrets must
+# already exist (terraform -chdir=infra/terraform apply).
+name: CD (local k3s)
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Image tag to deploy (full commit SHA). Empty deploys the commit of the selected branch.
+        required: false
+        type: string
+
+permissions:
+  contents: read
+  packages: read
+
+concurrency:
+  group: cd-local
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    # Manual only, and gated: add required reviewers to the environment "local-k3s" in the repository settings.
+    environment: local-k3s
+    runs-on: [self-hosted, windows, rancher]
+    timeout-minutes: 30
+    env:
+      IMAGE_TAG: ${{ github.event.inputs.tag || github.sha }}
+      KUBE_CONTEXT: rancher-desktop
+      NAMESPACE: triage
+      SERVICES: ingestion-service incident-service diagnosis-service remediation-service notification-service api-gateway bff frontend
+    defaults:
+      run:
+        shell: powershell
+    steps:
+      - name: Validate the tag
+        run: |
+          if ($env:IMAGE_TAG -cnotmatch '^[0-9a-f]{40}$') { throw "The tag must be a full commit SHA." }
+
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.IMAGE_TAG }}
+
+      - name: Check the cluster
+        run: |
+          $current = kubectl config current-context
+          if ($current -ne $env:KUBE_CONTEXT) { throw "Kube context is '$current', expected '$env:KUBE_CONTEXT'." }
+          Get-Command kustomize, docker | Out-Null
+          foreach ($secret in "triage-db", "triage-keycloak", "triage-app") {
+            kubectl --context $env:KUBE_CONTEXT -n $env:NAMESPACE get secret $secret -o name
+            if ($LASTEXITCODE -ne 0) { throw "Secret $secret is missing: run terraform apply first." }
+          }
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # k3s uses the same dockerd, so pulled images are available to the pods.
+      - name: Pull the images and point the overlay at them
+        run: |
+          $repository = $env:GITHUB_REPOSITORY.ToLowerInvariant()
+          Push-Location k8s/overlays/registry
+          foreach ($service in $env:SERVICES -split " ") {
+            $image = "ghcr.io/$repository/${service}:$env:IMAGE_TAG"
+            docker pull --quiet $image
+            if ($LASTEXITCODE -ne 0) { throw "Cannot pull $image" }
+            kustomize edit set image "triage/${service}=$image"
+            if ($LASTEXITCODE -ne 0) { throw "kustomize edit failed for $service" }
+          }
+          Pop-Location
+
+      - name: Apply
+        id: apply
+        run: |
+          kubectl --context $env:KUBE_CONTEXT apply -k k8s/overlays/registry
+          if ($LASTEXITCODE -ne 0) { throw "kubectl apply failed" }
+
+      - name: Wait for the rollout
+        run: |
+          $workloads = kubectl --context $env:KUBE_CONTEXT -n $env:NAMESPACE get "statefulsets,deployments" -l "app.kubernetes.io/part-of=pipeline-triage" -o name
+          if ($LASTEXITCODE -ne 0 -or -not $workloads) { throw "No workloads found" }
+          foreach ($workload in $workloads) {
+            kubectl --context $env:KUBE_CONTEXT -n $env:NAMESPACE rollout status $workload --timeout=300s
+            if ($LASTEXITCODE -ne 0) { throw "Rollout of $workload failed" }
+          }
+
+      # Post-deploy smoke test with a stored result (docs/evidence/deploy-smoke.md). It runs inside the cluster
+      # (k8s/smoke/job.yaml), so it needs no ingress, published port or port-forward on the runner. The Job reads
+      # the credentials from the Secret triage-keycloak; the runner never sees them.
+      - name: Smoke test
+        run: |
+          $ErrorActionPreference = "Continue"
+          New-Item -ItemType Directory -Force evidence/deploy | Out-Null
+          $log = "evidence/deploy/smoke-$env:IMAGE_TAG.log"
+          $index = "evidence/deploy/test-index-$env:IMAGE_TAG.md"
+          Remove-Item $index -ErrorAction SilentlyContinue
+          Set-Content -Path $log -Encoding utf8 -Value "commit: $env:IMAGE_TAG", "target: k3s ($env:KUBE_CONTEXT), in-cluster", "date: $((Get-Date).ToUniversalTime().ToString('o'))"
+          $kube = "--context", $env:KUBE_CONTEXT, "-n", $env:NAMESPACE
+          function Invoke-Kube([string[]]$arguments) {
+            kubectl @kube @arguments
+            if ($LASTEXITCODE -ne 0) { throw "kubectl $arguments failed" }
+          }
+          $result = "FAIL"
+          try {
+            Invoke-Kube "delete", "job/smoke", "configmap/smoke-scripts", "configmap/smoke-samples", "--ignore-not-found"
+            Invoke-Kube "create", "configmap", "smoke-scripts", "--from-file=scripts/check_ports.py", "--from-file=scripts/smoke_test.py", "--from-file=scripts/check_traces.py"
+            Invoke-Kube "create", "configmap", "smoke-samples", "--from-file=test-data/failures"
+            Invoke-Kube "apply", "-f", "k8s/smoke/job.yaml"
+            $deadline = (Get-Date).AddSeconds(630)
+            do {
+              Start-Sleep -Seconds 5
+              $status = Invoke-Kube "get", "job/smoke", "-o", "jsonpath={.status.succeeded}/{.status.failed}"
+            } while ($status -eq "/" -and (Get-Date) -lt $deadline)
+            "== kubectl logs job/smoke" | Add-Content -Path $log -Encoding utf8
+            kubectl @kube logs job/smoke 2>&1 | ForEach-Object { "$_" } | Tee-Object -Variable lines | Out-Host
+            $lines | Add-Content -Path $log -Encoding utf8
+            if ($status -ne "1/") { throw "The smoke Job did not succeed" }
+            $result = "PASS"
+          } finally {
+            "RESULT: $result" | Add-Content -Path $log -Encoding utf8
+            Write-Host "RESULT: $result ($log)"
+          }
+          # Reached only after a passing smoke run: a failure above has already ended the step.
+          python scripts/gen_test_index.py
+          if ($LASTEXITCODE -ne 0) { throw "Generating the test index failed" }
+          Copy-Item docs/evidence/test-index.md $index -ErrorAction Stop
+
+      - name: Upload the smoke test result
+        if: always()
+        uses: actions/upload-artifact@v4.6.2
+        with:
+          name: deploy-smoke-${{ env.IMAGE_TAG }}
+          # The copy exists only when this run generated it, so the committed index is never uploaded as its result.
+          path: |
+            evidence/deploy/smoke-${{ env.IMAGE_TAG }}.log
+            evidence/deploy/test-index-${{ env.IMAGE_TAG }}.md
+          if-no-files-found: warn
+
+      # Returns every application Deployment to its previous revision (docs/CI_CD.md). Database migrations are not
+      # reverted, so Flyway migrations must stay backward compatible.
+      - name: Roll back after a failed deployment
+        if: failure() && steps.apply.outcome != 'skipped'
+        run: |
+          foreach ($service in $env:SERVICES -split " ") {
+            kubectl --context $env:KUBE_CONTEXT -n $env:NAMESPACE rollout undo "deployment/$service"
+            if ($LASTEXITCODE -ne 0) { Write-Host "::warning::No earlier revision of $service" }
+          }
+

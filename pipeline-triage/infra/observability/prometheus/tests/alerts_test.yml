@@ -1,0 +1,149 @@
+# promtool unit tests, one case per alert. Run: python scripts/check_alerts.py
+rule_files:
+  - ../rules/triage-alerts.yml
+evaluation_interval: 1m
+tests:
+  # HighFailureIngestRate
+  - interval: 1m
+    input_series:
+      - series: 'triage_webhooks_received_total{job="ingestion-service"}'
+        values: '0+120x20'
+    alert_rule_test:
+      - eval_time: 15m
+        alertname: HighFailureIngestRate
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+            exp_annotations:
+              runbook_url: docs/RUNBOOKS.md#highfailureingestrate
+              summary: "Pipeline failures are arriving unusually fast"
+              description: "120 webhooks per minute (threshold 60)."
+
+  # DiagnosisFallbackRatioHigh
+  - interval: 1m
+    input_series:
+      - series: 'triage_diagnosis_seconds_count{source="FALLBACK"}'
+        values: '0+1x30'
+      - series: 'triage_diagnosis_seconds_count{source="RULE"}'
+        values: '0+1x30'
+    alert_rule_test:
+      - eval_time: 20m
+        alertname: DiagnosisFallbackRatioHigh
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+            exp_annotations:
+              runbook_url: docs/RUNBOOKS.md#diagnosisfallbackratiohigh
+              summary: "Too many diagnoses end in the fallback"
+              description: "50% of the diagnoses of the last 15 minutes are FALLBACK (threshold 30%)."
+
+  # LlmCircuitOpen
+  - interval: 1m
+    input_series:
+      - series: 'resilience4j_circuitbreaker_state{name="llm",state="open",job="diagnosis-service"}'
+        values: '1x10'
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: LlmCircuitOpen
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              name: llm
+              state: open
+              job: diagnosis-service
+            exp_annotations:
+              runbook_url: docs/RUNBOOKS.md#llmcircuitopen
+              summary: "The LLM circuit breaker is open"
+              description: "diagnosis-service has stopped calling the language model; unmatched failures fall back."
+
+  # KafkaConsumerLag
+  - interval: 1m
+    input_series:
+      - series: 'kafka_consumer_fetch_manager_records_lag_max{job="incident-service"}'
+        values: '2000x20'
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: KafkaConsumerLag
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              job: incident-service
+            exp_annotations:
+              runbook_url: docs/RUNBOOKS.md#kafkaconsumerlag
+              summary: "incident-service is falling behind on Kafka"
+              description: "Maximum consumer lag is 2k records (threshold 1000)."
+
+  # ServiceDown
+  - interval: 1m
+    input_series:
+      - series: 'up{job="bff",instance="bff:8086"}'
+        values: '0x10'
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: ServiceDown
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+              job: bff
+              instance: bff:8086
+            exp_annotations:
+              runbook_url: docs/RUNBOOKS.md#servicedown
+              summary: "bff is down"
+              description: "Prometheus cannot scrape bff:8086."
+
+  # High5xxRate
+  - interval: 1m
+    input_series:
+      - series: 'http_server_requests_seconds_count{job="api-gateway",status="500",uri="/x"}'
+        values: '0+1x20'
+      - series: 'http_server_requests_seconds_count{job="api-gateway",status="200",uri="/x"}'
+        values: '0+1x20'
+    alert_rule_test:
+      - eval_time: 15m
+        alertname: High5xxRate
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+              job: api-gateway
+            exp_annotations:
+              runbook_url: docs/RUNBOOKS.md#high5xxrate
+              summary: "api-gateway is failing requests"
+              description: "50% of the requests return 5xx (threshold 5%)."
+
+  # IngestionAvailabilityBurnRate
+  - interval: 1m
+    input_series:
+      - series: 'http_server_requests_seconds_count{job="ingestion-service",status="500",uri="/x"}'
+        values: '0+1x20'
+      - series: 'http_server_requests_seconds_count{job="ingestion-service",status="200",uri="/x"}'
+        values: '0+1x20'
+    alert_rule_test:
+      - eval_time: 15m
+        alertname: IngestionAvailabilityBurnRate
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+              slo: ingestion-availability
+            exp_annotations:
+              runbook_url: docs/RUNBOOKS.md#ingestionavailabilityburnrate
+              summary: "Ingestion is spending its availability error budget too fast"
+              description: "5xx share above the burn-rate threshold of the 99.5% objective (14.4x over 5m and 1h, or 6x over 30m and 6h)."
+
+  # DiagnosisLatencyBurnRate
+  - interval: 1m
+    input_series:
+      - series: 'triage_diagnosis_seconds_bucket{le="5.0"}'
+        values: '0x20'
+      - series: 'triage_diagnosis_seconds_count'
+        values: '0+10x20'
+    alert_rule_test:
+      - eval_time: 15m
+        alertname: DiagnosisLatencyBurnRate
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+              slo: diagnosis-latency
+            exp_annotations:
+              runbook_url: docs/RUNBOOKS.md#diagnosislatencyburnrate
+              summary: "Diagnosis is spending its latency error budget too fast"
+              description: "Share of diagnoses slower than 5s above the burn-rate threshold of the 95% objective (14.4x over 5m and 1h, or 6x over 30m and 6h)."

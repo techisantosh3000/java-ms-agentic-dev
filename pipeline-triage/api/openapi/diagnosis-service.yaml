@@ -1,0 +1,160 @@
+openapi: 3.0.3
+info:
+  title: Diagnosis Service API
+  version: 1.0.0
+  description: AI root-cause diagnoses and the known-fix knowledge base.
+  license: { name: Proprietary, url: https://www.publicissapient.com }
+servers:
+  - url: http://localhost:8080
+    description: Via API Gateway
+security:
+  - bearerAuth: []
+tags:
+  - name: Diagnoses
+    description: Diagnoses operations
+  - name: KnownFixes
+    description: KnownFixes operations
+paths:
+  /api/v1/diagnoses/{incidentId}:
+    parameters:
+      - $ref: '#/components/parameters/IncidentId'
+    get:
+      tags: [Diagnoses]
+      operationId: getDiagnosis
+      summary: Get diagnosis for an incident (VIEWER+)
+      responses:
+        '200':
+          description: Diagnosis
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Diagnosis' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+  /api/v1/diagnoses/{incidentId}/log-url:
+    parameters:
+      - $ref: '#/components/parameters/IncidentId'
+    get:
+      tags: [Diagnoses]
+      operationId: getFailureLogUrl
+      summary: Presigned download URL of the archived failure log (ENGINEER+)
+      responses:
+        '200':
+          description: Time-limited URL in the object store
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [url, expiresAt]
+                properties:
+                  url: { type: string, format: uri }
+                  expiresAt: { type: string, format: date-time }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+  /api/v1/diagnoses/{incidentId}/rediagnose:
+    parameters:
+      - $ref: '#/components/parameters/IncidentId'
+    post:
+      tags: [Diagnoses]
+      operationId: rediagnose
+      summary: Force re-diagnosis that skips the known-fix cache (ENGINEER+)
+      responses:
+        '202':
+          description: Re-diagnosis queued
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+  /api/v1/known-fixes:
+    get:
+      tags: [KnownFixes]
+      operationId: listKnownFixes
+      summary: List known fixes (VIEWER+)
+      parameters:
+        - { name: category, in: query, schema: { $ref: '#/components/schemas/RootCauseCategory' } }
+      responses:
+        '200':
+          description: Known fixes
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/KnownFix' }
+        '401': { $ref: '#/components/responses/Problem' }
+  /api/v1/known-fixes/{fingerprint}:
+    parameters:
+      - name: fingerprint
+        in: path
+        required: true
+        schema: { type: string, pattern: '^[a-f0-9]{64}$' }
+    put:
+      tags: [KnownFixes]
+      operationId: upsertKnownFix
+      summary: Create or update a known fix (ADMIN)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/KnownFixRequest' }
+      responses:
+        '200':
+          description: Saved
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/KnownFix' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
+  parameters:
+    IncidentId:
+      name: incidentId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+  schemas:
+    RootCauseCategory:
+      type: string
+      enum: [SCHEMA_DRIFT, DATA_QUALITY, UPSTREAM_DELAY, TRANSIENT_INFRA, RESOURCE_EXHAUSTION, AUTH_PERMISSION, CODE_DEFECT, UNKNOWN]
+    Diagnosis:
+      type: object
+      required: [id, incidentId, category, confidence, source, explanation, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        incidentId: { type: string, format: uuid }
+        category: { $ref: '#/components/schemas/RootCauseCategory' }
+        confidence: { type: number, minimum: 0, maximum: 1 }
+        source: { type: string, enum: [KNOWN_FIX, RULE, LLM, FALLBACK] }
+        explanation: { type: string }
+        suggestedFix: { type: string }
+        llmLatencyMs: { type: integer, nullable: true }
+        createdAt: { type: string, format: date-time }
+    KnownFix:
+      type: object
+      required: [fingerprint, category, fix, timesApplied]
+      properties:
+        fingerprint: { type: string }
+        category: { $ref: '#/components/schemas/RootCauseCategory' }
+        fix: { type: string }
+        timesApplied: { type: integer }
+        lastAppliedAt: { type: string, format: date-time, nullable: true }
+    KnownFixRequest:
+      type: object
+      required: [category, fix]
+      properties:
+        category: { $ref: '#/components/schemas/RootCauseCategory' }
+        fix: { type: string, minLength: 3, maxLength: 4000 }
+    Problem:
+      type: object
+      required: [type, title, status]
+      properties:
+        type: { type: string, format: uri }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+        correlationId: { type: string }
+  responses:
+    Problem:
+      description: Error (RFC 7807)
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }

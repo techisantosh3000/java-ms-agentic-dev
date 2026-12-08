@@ -1,0 +1,175 @@
+openapi: 3.0.3
+info:
+  title: Backend-for-Frontend API
+  version: 1.0.0
+  description: The API of the browser UI. It relays the user's token to the API gateway and aggregates the answers.
+  license: { name: Proprietary, url: https://www.publicissapient.com }
+servers:
+  - url: http://localhost:8087
+    description: BFF (compose)
+security:
+  - sessionCookie: []
+tags:
+  - name: UI
+    description: Operations used by the browser UI
+paths:
+  /bff/session:
+    get:
+      operationId: getSession
+      summary: Signed-in user and roles (never a token)
+      responses:
+        "200": { description: User name and roles }
+        "401": { description: No session }
+  /bff/logout:
+    post:
+      operationId: logout
+      summary: End the session here and at Keycloak
+      responses:
+        "204": { description: Signed out }
+        "403": { description: Missing or wrong CSRF token }
+  /bff/incidents:
+    get:
+      tags: [UI]
+      operationId: listIncidentsForUi
+      summary: List incidents, newest first (VIEWER+)
+      parameters:
+        - { name: status, in: query, schema: { type: string, enum: [OPEN, DIAGNOSED, REMEDIATING, RESOLVED, DISMISSED] } }
+        - { name: pipelineId, in: query, schema: { type: string } }
+        - { name: page, in: query, schema: { type: integer, minimum: 0, default: 0 } }
+        - { name: size, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 20 } }
+      responses:
+        '200':
+          description: Page of incidents, as returned by incident-service.yaml
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  content: { type: array, items: { type: object } }
+                  page: { type: integer }
+                  size: { type: integer }
+                  totalElements: { type: integer, format: int64 }
+        '401': { $ref: '#/components/responses/Problem' }
+        '502': { $ref: '#/components/responses/Problem' }
+        '503': { $ref: '#/components/responses/Problem' }
+        '504': { $ref: '#/components/responses/Problem' }
+  /bff/incidents/{id}/view:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      tags: [UI]
+      operationId: getIncidentView
+      summary: Incident with diagnosis and remediations in one view model (VIEWER+)
+      responses:
+        '200':
+          description: The view; degraded is true when diagnosis or remediations could not be loaded
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/IncidentView' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '502': { $ref: '#/components/responses/Problem' }
+        '503': { $ref: '#/components/responses/Problem' }
+        '504': { $ref: '#/components/responses/Problem' }
+  /bff/remediations/{id}/approve:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    post:
+      tags: [UI]
+      operationId: approveRemediationFromUi
+      summary: Approve a pending action (ENGINEER+)
+      responses:
+        '200':
+          description: The action, as returned by remediation-service.yaml
+          content: { application/json: { schema: { type: object } } }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+  /bff/remediations/{id}/reject:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    post:
+      tags: [UI]
+      operationId: rejectRemediationFromUi
+      summary: Reject a pending action (ENGINEER+)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reason]
+              properties:
+                reason: { type: string, minLength: 3, maxLength: 500 }
+      responses:
+        '200':
+          description: The action, as returned by remediation-service.yaml
+          content: { application/json: { schema: { type: object } } }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+  /bff/failures/{orchestrator}:
+    parameters:
+      - name: orchestrator
+        in: path
+        required: true
+        schema: { type: string, enum: [airflow, adf, databricks, generic] }
+    post:
+      tags: [UI]
+      operationId: ingestFailureFromUi
+      summary: Post a failure from the UI (ENGINEER+, and the token must also hold INGESTOR)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [pipelineId, taskId, runId, failedAt, errorMessage]
+              properties:
+                pipelineId: { type: string, maxLength: 200 }
+                taskId: { type: string, maxLength: 200 }
+                runId: { type: string, maxLength: 250 }
+                failedAt: { type: string, format: date-time }
+                errorMessage: { type: string, maxLength: 65536 }
+      responses:
+        '202':
+          description: Accepted, as returned by ingestion-service.yaml
+          content: { application/json: { schema: { type: object } } }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+components:
+  securitySchemes:
+    # POST requests also need the header X-XSRF-TOKEN with the value of the XSRF-TOKEN cookie.
+    sessionCookie: { type: apiKey, in: cookie, name: TRIAGE_SESSION }
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+  responses:
+    Problem:
+      description: Error
+      content:
+        application/problem+json:
+          schema:
+            type: object
+            properties:
+              type: { type: string }
+              title: { type: string }
+              status: { type: integer }
+              detail: { type: string }
+              dependency: { type: string }
+              correlationId: { type: string }
+  schemas:
+    IncidentView:
+      type: object
+      required: [incident, remediations, degraded, unavailable]
+      properties:
+        incident: { type: object, description: IncidentDetail of incident-service.yaml }
+        diagnosis: { type: object, nullable: true, description: Diagnosis of diagnosis-service.yaml }
+        remediations: { type: array, items: { type: object } }
+        degraded: { type: boolean }
+        unavailable: { type: array, items: { type: string, enum: [diagnosis, remediations] } }

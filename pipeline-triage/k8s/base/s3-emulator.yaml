@@ -1,0 +1,91 @@
+# AWS API EMULATOR (LocalStack), the local stand-in for Amazon S3 (docs/CLOUD_NATIVE.md). It is not AWS.
+# scripts/provision_object_store.py creates the bucket with the Terraform object-store module. Nothing is persisted.
+apiVersion: v1
+kind: Service
+metadata:
+  name: s3-emulator
+spec:
+  selector:
+    app.kubernetes.io/name: s3-emulator
+  ports:
+    - name: s3
+      port: 4566
+      targetPort: s3
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: s3-emulator
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: s3-emulator
+  template:
+    metadata:
+      annotations:
+        triage/writable-root-fs: "the emulator writes state and caches outside its volumes"
+      labels:
+        app.kubernetes.io/name: s3-emulator
+    spec:
+      enableServiceLinks: false
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        # The "localstack" user of the image.
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      volumes:
+        - name: state
+          emptyDir:
+            sizeLimit: 256Mi
+        - name: tmp
+          emptyDir:
+            sizeLimit: 256Mi
+      containers:
+        - name: localstack
+          image: localstack/localstack:4.14
+          env:
+            # Besides the bucket, the module creates a KMS key and an IAM user.
+            - name: SERVICES
+              value: s3,iam,kms,sts
+          ports:
+            - name: s3
+              containerPort: 4566
+          resources:
+            requests:
+              cpu: 25m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          startupProbe:
+            httpGet:
+              path: /_localstack/health
+              port: s3
+            periodSeconds: 5
+            failureThreshold: 30
+          readinessProbe:
+            httpGet:
+              path: /_localstack/health
+              port: s3
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /_localstack/health
+              port: s3
+            periodSeconds: 20
+          volumeMounts:
+            - name: state
+              mountPath: /var/lib/localstack
+            - name: tmp
+              mountPath: /tmp
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]

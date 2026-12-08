@@ -1,0 +1,19 @@
+# Tests must not open connections to Redis, the identity provider or the collector.
+spring:
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          # The decoder is mocked; the issuer is never contacted.
+          issuer-uri: http://localhost:1/realms/test
+
+management:
+  health:
+    redis:
+      enabled: false
+  tracing:
+    enabled: false
+  otlp:
+    tracing:
+      export:
+        enabled: false

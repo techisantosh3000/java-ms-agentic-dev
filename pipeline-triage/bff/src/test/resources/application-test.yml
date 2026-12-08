@@ -1,0 +1,28 @@
+# No external connections: Keycloak and the gateway are an in-process WireMock, sessions are in memory.
+spring:
+  security:
+    oauth2:
+      client:
+        registration:
+          triage-bff:
+            client-secret: ${random.uuid}
+  autoconfigure:
+    exclude: org.springframework.boot.autoconfigure.data.redis.RedisRepositoriesAutoConfiguration
+
+bff:
+  session-store: memory
+  read-timeout: 500ms
+  write-timeout: 500ms
+
+management:
+  health:
+    redis:
+      enabled: false
+  tracing:
+    sampling:
+      probability: 0.0
+
+logging:
+  structured:
+    format:
+      console: ""

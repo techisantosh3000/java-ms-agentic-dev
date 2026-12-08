@@ -1,0 +1,197 @@
+asyncapi: 3.1.0
+info:
+  title: Pipeline Triage Events
+  version: 1.0.0
+  description: |
+    Kafka events exchanged between triage services. Each payload carries the common envelope
+    (eventId, eventType, occurredAt, correlationId, source). Consumers are idempotent on eventId.
+    Every topic has a matching dead-letter topic `<topic>.dlq` (14-day retention) for messages that fail after retries.
+defaultContentType: application/json
+servers:
+  local:
+    host: localhost:9092
+    protocol: kafka
+    description: Local KRaft broker (docker compose)
+channels:
+  failureReceived:
+    address: pipeline.failure.received.v1
+    description: 'Key = pipelineId. Partitions 6, retention 7d.'
+    messages:
+      failureReceived: { $ref: '#/components/messages/FailureReceived' }
+  incidentOpened:
+    address: incident.opened.v1
+    description: 'Key = incidentId. Partitions 6, retention 7d.'
+    messages:
+      incidentOpened: { $ref: '#/components/messages/IncidentOpened' }
+  incidentDiagnosed:
+    address: incident.diagnosed.v1
+    description: 'Key = incidentId. Partitions 6, retention 7d.'
+    messages:
+      incidentDiagnosed: { $ref: '#/components/messages/IncidentDiagnosed' }
+  remediationProposed:
+    address: remediation.proposed.v1
+    description: 'Key = incidentId. Partitions 3, retention 7d.'
+    messages:
+      remediationProposed: { $ref: '#/components/messages/RemediationProposed' }
+  remediationExecuted:
+    address: remediation.executed.v1
+    description: 'Key = incidentId. Partitions 3, retention 7d.'
+    messages:
+      remediationExecuted: { $ref: '#/components/messages/RemediationExecuted' }
+  incidentResolved:
+    address: incident.resolved.v1
+    description: 'Key = incidentId. Partitions 3, retention 7d.'
+    messages:
+      incidentResolved: { $ref: '#/components/messages/IncidentResolved' }
+operations:
+  publishFailureReceived:
+    action: send
+    channel: { $ref: '#/channels/failureReceived' }
+    summary: ingestion-service publishes normalised failures
+  consumeFailureReceived:
+    action: receive
+    channel: { $ref: '#/channels/failureReceived' }
+    summary: incident-service opens or de-duplicates incidents
+  publishIncidentOpened:
+    action: send
+    channel: { $ref: '#/channels/incidentOpened' }
+    summary: incident-service announces a new incident
+  consumeIncidentOpened:
+    action: receive
+    channel: { $ref: '#/channels/incidentOpened' }
+    summary: diagnosis-service and notification-service react
+  publishIncidentDiagnosed:
+    action: send
+    channel: { $ref: '#/channels/incidentDiagnosed' }
+    summary: diagnosis-service publishes the root cause
+  consumeIncidentDiagnosed:
+    action: receive
+    channel: { $ref: '#/channels/incidentDiagnosed' }
+    summary: incident, remediation and notification services react
+  publishRemediationProposed:
+    action: send
+    channel: { $ref: '#/channels/remediationProposed' }
+    summary: remediation-service requests human approval
+  consumeRemediationProposed:
+    action: receive
+    channel: { $ref: '#/channels/remediationProposed' }
+    summary: notification-service alerts approvers
+  publishRemediationExecuted:
+    action: send
+    channel: { $ref: '#/channels/remediationExecuted' }
+    summary: remediation-service reports the outcome of an action
+  consumeRemediationExecuted:
+    action: receive
+    channel: { $ref: '#/channels/remediationExecuted' }
+    summary: incident-service resolves when the retry succeeded
+  publishIncidentResolved:
+    action: send
+    channel: { $ref: '#/channels/incidentResolved' }
+    summary: incident-service announces resolution
+  consumeIncidentResolved:
+    action: receive
+    channel: { $ref: '#/channels/incidentResolved' }
+    summary: diagnosis-service learns a known fix; notification-service closes the thread
+components:
+  messages:
+    FailureReceived:
+      name: FailureReceived
+      payload: { $ref: '#/components/schemas/FailureReceivedPayload' }
+    IncidentOpened:
+      name: IncidentOpened
+      payload: { $ref: '#/components/schemas/IncidentOpenedPayload' }
+    IncidentDiagnosed:
+      name: IncidentDiagnosed
+      payload: { $ref: '#/components/schemas/IncidentDiagnosedPayload' }
+    RemediationProposed:
+      name: RemediationProposed
+      payload: { $ref: '#/components/schemas/RemediationPayload' }
+    RemediationExecuted:
+      name: RemediationExecuted
+      payload: { $ref: '#/components/schemas/RemediationPayload' }
+    IncidentResolved:
+      name: IncidentResolved
+      payload: { $ref: '#/components/schemas/IncidentResolvedPayload' }
+  schemas:
+    Envelope:
+      type: object
+      required: [eventId, eventType, occurredAt, correlationId, source]
+      properties:
+        eventId: { type: string, format: uuid }
+        eventType: { type: string }
+        occurredAt: { type: string, format: date-time }
+        correlationId: { type: string }
+        source: { type: string, description: 'Producing service name' }
+    Category:
+      type: string
+      enum: [SCHEMA_DRIFT, DATA_QUALITY, UPSTREAM_DELAY, TRANSIENT_INFRA, RESOURCE_EXHAUSTION, AUTH_PERMISSION, CODE_DEFECT, UNKNOWN]
+    FailureReceivedPayload:
+      allOf:
+        - $ref: '#/components/schemas/Envelope'
+        - type: object
+          required: [orchestrator, pipelineId, taskId, runId, failedAt, errorMessage, fingerprint]
+          properties:
+            orchestrator: { type: string, enum: [airflow, adf, databricks, generic] }
+            pipelineId: { type: string }
+            taskId: { type: string }
+            runId: { type: string }
+            attempt: { type: integer }
+            failedAt: { type: string, format: date-time }
+            errorMessage: { type: string, maxLength: 8192, description: Redacted and truncated }
+            logUrl: { type: string }
+            fingerprint: { type: string }
+    IncidentOpenedPayload:
+      allOf:
+        - $ref: '#/components/schemas/Envelope'
+        - type: object
+          required: [incidentId, fingerprint, orchestrator, pipelineId, taskId, runId, errorMessage, severity]
+          properties:
+            incidentId: { type: string, format: uuid }
+            fingerprint: { type: string }
+            orchestrator: { type: string }
+            pipelineId: { type: string }
+            taskId: { type: string }
+            runId: { type: string }
+            errorMessage: { type: string }
+            severity: { type: string, enum: [LOW, MEDIUM, HIGH, CRITICAL] }
+    IncidentDiagnosedPayload:
+      allOf:
+        - $ref: '#/components/schemas/Envelope'
+        - type: object
+          required: [incidentId, fingerprint, category, confidence, source, explanation]
+          properties:
+            incidentId: { type: string, format: uuid }
+            fingerprint: { type: string }
+            orchestrator: { type: string }
+            pipelineId: { type: string }
+            runId: { type: string }
+            category: { $ref: '#/components/schemas/Category' }
+            confidence: { type: number, minimum: 0, maximum: 1 }
+            source: { type: string, enum: [KNOWN_FIX, RULE, LLM, FALLBACK] }
+            explanation: { type: string }
+            suggestedFix: { type: string }
+    RemediationPayload:
+      allOf:
+        - $ref: '#/components/schemas/Envelope'
+        - type: object
+          required: [actionId, incidentId, actionType, status, attempt]
+          properties:
+            actionId: { type: string, format: uuid }
+            incidentId: { type: string, format: uuid }
+            actionType: { type: string, enum: [AUTO_RETRY, MANUAL_FIX] }
+            status: { type: string, enum: [PENDING_APPROVAL, APPROVED, REJECTED, EXECUTING, SUCCEEDED, FAILED] }
+            attempt: { type: integer }
+            suggestedFix: { type: string }
+            reason: { type: string }
+    IncidentResolvedPayload:
+      allOf:
+        - $ref: '#/components/schemas/Envelope'
+        - type: object
+          required: [incidentId, fingerprint, resolvedBy]
+          properties:
+            incidentId: { type: string, format: uuid }
+            fingerprint: { type: string }
+            category: { $ref: '#/components/schemas/Category' }
+            resolution: { type: string }
+            resolvedBy: { type: string, description: 'Username or "auto-retry"' }
+            saveAsKnownFix: { type: boolean }

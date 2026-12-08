@@ -1,0 +1,24 @@
+# Unit and slice tests must not open connections to Kafka, the database, the identity provider or the collector.
+# Container tests that use this profile have to switch the listeners and Flyway back on.
+spring:
+  flyway:
+    enabled: false
+  kafka:
+    admin:
+      auto-create: false
+    listener:
+      auto-startup: false
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          # The decoder is mocked; the issuer is never contacted.
+          issuer-uri: http://localhost:1/realms/test
+
+management:
+  tracing:
+    enabled: false
+  otlp:
+    tracing:
+      export:
+        enabled: false

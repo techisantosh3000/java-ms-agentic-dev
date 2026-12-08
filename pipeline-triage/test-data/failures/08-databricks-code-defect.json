@@ -1,0 +1,14 @@
+{
+  "pipelineId": "product_catalog_enrich",
+  "taskId": "enrich_attributes",
+  "runId": "882734119235512",
+  "failedAt": "2026-11-26T11:19:02Z",
+  "attempt": 1,
+  "errorMessage": "java.lang.NullPointerException: Cannot invoke \"String.trim()\" because \"brand\" is null\n\tat com.example.catalog.Enricher.normalise(Enricher.scala:42)\n\tat com.example.catalog.Enricher.apply(Enricher.scala:17)",
+  "logUrl": "https://adb-1234567890123456.7.azuredatabricks.net/#job/7702/run/882734119235512",
+  "attributes": {
+    "jobId": "7702",
+    "taskType": "spark_jar_task",
+    "expectedCategory": "CODE_DEFECT"
+  }
+}

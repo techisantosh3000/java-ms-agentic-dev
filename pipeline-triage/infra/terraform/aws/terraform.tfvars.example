@@ -1,0 +1,7 @@
+# Copy to terraform.tfvars (git-ignored). No secret belongs here: passwords are generated.
+# slack_webhook_url has no default: set the variable TF_VAR_slack_webhook_url (empty disables Slack).
+region                 = "us-east-1"
+vpc_id                 = "vpc-REPLACE"
+private_subnet_ids     = ["subnet-REPLACE-A", "subnet-REPLACE-B"]
+app_security_group_ids = ["sg-REPLACE"]
+log_bucket_name        = "REPLACE-triage-failure-logs"

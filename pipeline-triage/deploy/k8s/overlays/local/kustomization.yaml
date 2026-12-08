@@ -1,0 +1,6 @@
+# Alias for the canonical local overlay (k8s/overlays/local) so `kubectl kustomize deploy/k8s/overlays/local` works.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - ../../../../k8s/overlays/local

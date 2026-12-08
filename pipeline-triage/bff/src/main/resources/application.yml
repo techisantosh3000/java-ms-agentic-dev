@@ -1,0 +1,83 @@
+server:
+  port: 8086
+  shutdown: graceful
+
+spring:
+  config:
+    # Secrets are files; each file name is the property key (config/secrets.manifest.yaml).
+    import: optional:configtree:/run/secrets/
+  application:
+    name: bff
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      timeout: 2s
+  session:
+    timeout: ${BFF_SESSION_TIMEOUT:30m}
+    redis:
+      namespace: triage:bff:session
+  security:
+    oauth2:
+      client:
+        registration:
+          triage-bff:
+            client-id: triage-bff
+            client-secret: ${TRIAGE_BFF_CLIENT_SECRET:}
+            authorization-grant-type: authorization_code
+            redirect-uri: ${BFF_PUBLIC_URL:http://localhost:8087}/bff/login/oauth2/code/triage-bff
+            scope: openid,profile
+        provider:
+          # The browser uses the public URL; token, key and logout calls use the in-cluster one.
+          triage-bff:
+            authorization-uri: ${OIDC_ISSUER:http://localhost:8180/realms/triage}/protocol/openid-connect/auth
+            token-uri: ${OIDC_INTERNAL_URL:http://localhost:8180/realms/triage}/protocol/openid-connect/token
+            jwk-set-uri: ${OIDC_INTERNAL_URL:http://localhost:8180/realms/triage}/protocol/openid-connect/certs
+            user-name-attribute: preferred_username
+
+bff:
+  gateway-url: ${GATEWAY_URL:http://localhost:8080}
+  public-url: ${BFF_PUBLIC_URL:http://localhost:8087}
+  cookie-secure: ${BFF_COOKIE_SECURE:true}
+  # redis (shared by replicas) or memory (tests, single instance without Redis)
+  session-store: ${BFF_SESSION_STORE:redis}
+  issuer: ${OIDC_ISSUER:http://localhost:8180/realms/triage}
+  logout-uri: ${OIDC_INTERNAL_URL:http://localhost:8180/realms/triage}/protocol/openid-connect/logout
+  connect-timeout: ${BFF_CONNECT_TIMEOUT:1s}
+  read-timeout: ${BFF_READ_TIMEOUT:3s}
+  write-timeout: ${BFF_WRITE_TIMEOUT:10s}
+
+# One breaker per downstream service, all with this configuration. A 4xx answer is not a failure.
+resilience4j:
+  circuitbreaker:
+    configs:
+      downstream:
+        sliding-window-size: 20
+        minimum-number-of-calls: 10
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 10s
+        permitted-number-of-calls-in-half-open-state: 3
+        automatic-transition-from-open-to-half-open-enabled: true
+        ignore-exceptions:
+          - org.springframework.web.client.HttpClientErrorException
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+  tracing:
+    sampling:
+      probability: ${TRACE_SAMPLING:1.0}
+  otlp:
+    tracing:
+      endpoint: ${OTLP_ENDPOINT:http://localhost:4318/v1/traces}
+
+logging:
+  structured:
+    format:
+      console: ${LOG_FORMAT:ecs}

@@ -1,0 +1,2 @@
+com.publicissapient.triage.common.audit.AuditLogAutoConfiguration
+com.publicissapient.triage.common.security.SecretStrengthAutoConfiguration

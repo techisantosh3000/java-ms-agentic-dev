@@ -1,0 +1,14 @@
+{
+  "pipelineId": "finance_month_end",
+  "taskId": "wait_for_ledger_extract",
+  "runId": "scheduled__2026-11-26T05:00:00+00:00",
+  "failedAt": "2026-11-26T06:00:07Z",
+  "attempt": 1,
+  "errorMessage": "airflow.exceptions.AirflowSensorTimeout: Sensor has timed out; run duration of 3600.21 seconds exceeds the specified timeout of 3600.0. Waiting for s3://landing/ledger/2026-11-25/_SUCCESS",
+  "logUrl": "https://airflow.example.com/dags/finance_month_end/grid?task_id=wait_for_ledger_extract",
+  "attributes": {
+    "dagId": "finance_month_end",
+    "operator": "S3KeySensor",
+    "expectedCategory": "UPSTREAM_DELAY"
+  }
+}

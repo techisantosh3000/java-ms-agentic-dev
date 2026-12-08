@@ -1,0 +1,33 @@
+# Images built on this machine (scripts/deploy-local). With the dockerd engine k3s sees them without a registry.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - ../../base
+
+images:
+  - name: triage/ingestion-service
+    newTag: local
+  - name: triage/incident-service
+    newTag: local
+  - name: triage/diagnosis-service
+    newTag: local
+  - name: triage/remediation-service
+    newTag: local
+  - name: triage/notification-service
+    newTag: local
+  - name: triage/api-gateway
+    newTag: local
+  - name: triage/bff
+    newTag: local
+  - name: triage/frontend
+    newTag: local
+
+# The services are the only Deployments.
+patches:
+  - target:
+      kind: Deployment
+    patch: |-
+      - op: add
+        path: /spec/template/spec/containers/0/imagePullPolicy
+        value: IfNotPresent

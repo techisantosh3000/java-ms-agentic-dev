@@ -1,0 +1,265 @@
+﻿commit: 1201fcaa3f6c434385280062ade91eb3c07997e9
+uncommitted changes: yes
+target: docker compose
+date: 2026-12-06T11:12:44.3959091Z
+== docker compose up -d --wait --wait-timeout 300
+ Container pipeline-triage-prometheus-1 Running 
+ Container pipeline-triage-keycloak-1 Running 
+ Container pipeline-triage-postgres-1 Running 
+ Container pipeline-triage-redis-1 Running 
+ Container pipeline-triage-jaeger-1 Running 
+ Container pipeline-triage-s3-emulator-1 Running 
+ Container pipeline-triage-grafana-1 Running 
+ Container pipeline-triage-kafka-1 Running 
+ Container pipeline-triage-incident-service-1 Recreate 
+ Container pipeline-triage-notification-service-1 Recreate 
+ Container pipeline-triage-remediation-service-1 Recreate 
+ Container pipeline-triage-diagnosis-service-1 Recreate 
+ Container pipeline-triage-ingestion-service-1 Recreate 
+ ingestion-service Your kernel does not support swap limit capabilities or the cgroup is not mounted. Memory limited without swap. 
+ remediation-service Your kernel does not support swap limit capabilities or the cgroup is not mounted. Memory limited without swap. 
+ incident-service Your kernel does not support swap limit capabilities or the cgroup is not mounted. Memory limited without swap. 
+ Container pipeline-triage-ingestion-service-1 Recreated 
+ notification-service Your kernel does not support swap limit capabilities or the cgroup is not mounted. Memory limited without swap. 
+ diagnosis-service Your kernel does not support swap limit capabilities or the cgroup is not mounted. Memory limited without swap. 
+ Container pipeline-triage-incident-service-1 Recreated 
+ Container pipeline-triage-remediation-service-1 Recreated 
+ Container pipeline-triage-notification-service-1 Recreated 
+ Container pipeline-triage-diagnosis-service-1 Recreated 
+ Container pipeline-triage-api-gateway-1 Recreate 
+ api-gateway Your kernel does not support swap limit capabilities or the cgroup is not mounted. Memory limited without swap. 
+ Container pipeline-triage-api-gateway-1 Recreated 
+ Container pipeline-triage-bff-1 Recreate 
+ bff Your kernel does not support swap limit capabilities or the cgroup is not mounted. Memory limited without swap. 
+ Container pipeline-triage-bff-1 Recreated 
+ Container pipeline-triage-frontend-1 Recreate 
+ frontend Your kernel does not support swap limit capabilities or the cgroup is not mounted. Memory limited without swap. 
+ Container pipeline-triage-frontend-1 Recreated 
+ Container pipeline-triage-postgres-1 Waiting 
+ Container pipeline-triage-kafka-1 Waiting 
+ Container pipeline-triage-postgres-1 Waiting 
+ Container pipeline-triage-kafka-1 Waiting 
+ Container pipeline-triage-kafka-1 Waiting 
+ Container pipeline-triage-postgres-1 Waiting 
+ Container pipeline-triage-postgres-1 Waiting 
+ Container pipeline-triage-kafka-1 Waiting 
+ Container pipeline-triage-redis-1 Waiting 
+ Container pipeline-triage-s3-emulator-1 Waiting 
+ Container pipeline-triage-redis-1 Waiting 
+ Container pipeline-triage-kafka-1 Waiting 
+ Container pipeline-triage-postgres-1 Healthy 
+ Container pipeline-triage-postgres-1 Healthy 
+ Container pipeline-triage-kafka-1 Healthy 
+ Container pipeline-triage-postgres-1 Healthy 
+ Container pipeline-triage-kafka-1 Healthy 
+ Container pipeline-triage-s3-emulator-1 Healthy 
+ Container pipeline-triage-remediation-service-1 Starting 
+ Container pipeline-triage-kafka-1 Healthy 
+ Container pipeline-triage-notification-service-1 Starting 
+ Container pipeline-triage-kafka-1 Healthy 
+ Container pipeline-triage-redis-1 Healthy 
+ Container pipeline-triage-redis-1 Healthy 
+ Container pipeline-triage-ingestion-service-1 Starting 
+ Container pipeline-triage-kafka-1 Healthy 
+ Container pipeline-triage-diagnosis-service-1 Starting 
+ Container pipeline-triage-postgres-1 Healthy 
+ Container pipeline-triage-incident-service-1 Starting 
+ Container pipeline-triage-incident-service-1 Started 
+ Container pipeline-triage-remediation-service-1 Started 
+ Container pipeline-triage-ingestion-service-1 Started 
+ Container pipeline-triage-diagnosis-service-1 Started 
+ Container pipeline-triage-notification-service-1 Started 
+ Container pipeline-triage-incident-service-1 Waiting 
+ Container pipeline-triage-diagnosis-service-1 Waiting 
+ Container pipeline-triage-remediation-service-1 Waiting 
+ Container pipeline-triage-notification-service-1 Waiting 
+ Container pipeline-triage-redis-1 Waiting 
+ Container pipeline-triage-keycloak-1 Waiting 
+ Container pipeline-triage-ingestion-service-1 Waiting 
+ Container pipeline-triage-redis-1 Healthy 
+ Container pipeline-triage-keycloak-1 Healthy 
+ Container pipeline-triage-ingestion-service-1 Healthy 
+ Container pipeline-triage-incident-service-1 Healthy 
+ Container pipeline-triage-notification-service-1 Healthy 
+ Container pipeline-triage-remediation-service-1 Healthy 
+ Container pipeline-triage-diagnosis-service-1 Healthy 
+ Container pipeline-triage-api-gateway-1 Starting 
+ Container pipeline-triage-api-gateway-1 Started 
+ Container pipeline-triage-redis-1 Waiting 
+ Container pipeline-triage-api-gateway-1 Waiting 
+ Container pipeline-triage-keycloak-1 Waiting 
+ Container pipeline-triage-keycloak-1 Healthy 
+ Container pipeline-triage-redis-1 Healthy 
+ Container pipeline-triage-api-gateway-1 Healthy 
+ Container pipeline-triage-bff-1 Starting 
+ Container pipeline-triage-bff-1 Started 
+ Container pipeline-triage-bff-1 Waiting 
+ Container pipeline-triage-bff-1 Healthy 
+ Container pipeline-triage-frontend-1 Starting 
+ Container pipeline-triage-frontend-1 Started 
+ Container pipeline-triage-s3-emulator-1 Waiting 
+ Container pipeline-triage-redis-1 Waiting 
+ Container pipeline-triage-prometheus-1 Waiting 
+ Container pipeline-triage-keycloak-1 Waiting 
+ Container pipeline-triage-api-gateway-1 Waiting 
+ Container pipeline-triage-kafka-1 Waiting 
+ Container pipeline-triage-notification-service-1 Waiting 
+ Container pipeline-triage-postgres-1 Waiting 
+ Container pipeline-triage-diagnosis-service-1 Waiting 
+ Container pipeline-triage-incident-service-1 Waiting 
+ Container pipeline-triage-ingestion-service-1 Waiting 
+ Container pipeline-triage-jaeger-1 Waiting 
+ Container pipeline-triage-grafana-1 Waiting 
+ Container pipeline-triage-bff-1 Waiting 
+ Container pipeline-triage-frontend-1 Waiting 
+ Container pipeline-triage-remediation-service-1 Waiting 
+ Container pipeline-triage-ingestion-service-1 Healthy 
+ Container pipeline-triage-s3-emulator-1 Healthy 
+ Container pipeline-triage-keycloak-1 Healthy 
+ Container pipeline-triage-prometheus-1 Healthy 
+ Container pipeline-triage-grafana-1 Healthy 
+ Container pipeline-triage-jaeger-1 Healthy 
+ Container pipeline-triage-kafka-1 Healthy 
+ Container pipeline-triage-incident-service-1 Healthy 
+ Container pipeline-triage-postgres-1 Healthy 
+ Container pipeline-triage-api-gateway-1 Healthy 
+ Container pipeline-triage-redis-1 Healthy 
+ Container pipeline-triage-notification-service-1 Healthy 
+ Container pipeline-triage-bff-1 Healthy 
+ Container pipeline-triage-remediation-service-1 Healthy 
+ Container pipeline-triage-diagnosis-service-1 Healthy 
+ Container pipeline-triage-frontend-1 Healthy 
+== python scripts/provision_object_store.py
+The emulator does not answer on http://localhost:4566
+== docker compose -f docker-compose.yml -f docker-compose.smoke.yml run --rm -T smoke
+ Container pipeline-triage-redis-1 Running 
+ Container pipeline-triage-jaeger-1 Running 
+ Container pipeline-triage-keycloak-1 Running 
+ Container pipeline-triage-s3-emulator-1 Running 
+ Container pipeline-triage-postgres-1 Running 
+ Container pipeline-triage-kafka-1 Running 
+ Container pipeline-triage-ingestion-service-1 Running 
+ Container pipeline-triage-incident-service-1 Running 
+ Container pipeline-triage-remediation-service-1 Running 
+ Container pipeline-triage-diagnosis-service-1 Running 
+ Container pipeline-triage-notification-service-1 Running 
+ Container pipeline-triage-api-gateway-1 Running 
+ Container pipeline-triage-bff-1 Running 
+ Container pipeline-triage-frontend-1 Running 
+ Container pipeline-triage-postgres-1 Waiting 
+ Container pipeline-triage-kafka-1 Waiting 
+ Container pipeline-triage-postgres-1 Waiting 
+ Container pipeline-triage-kafka-1 Waiting 
+ Container pipeline-triage-kafka-1 Waiting 
+ Container pipeline-triage-redis-1 Waiting 
+ Container pipeline-triage-kafka-1 Waiting 
+ Container pipeline-triage-redis-1 Waiting 
+ Container pipeline-triage-s3-emulator-1 Waiting 
+ Container pipeline-triage-postgres-1 Waiting 
+ Container pipeline-triage-kafka-1 Waiting 
+ Container pipeline-triage-postgres-1 Waiting 
+ Container pipeline-triage-redis-1 Healthy 
+ Container pipeline-triage-postgres-1 Healthy 
+ Container pipeline-triage-kafka-1 Healthy 
+ Container pipeline-triage-kafka-1 Healthy 
+ Container pipeline-triage-postgres-1 Healthy 
+ Container pipeline-triage-s3-emulator-1 Healthy 
+ Container pipeline-triage-kafka-1 Healthy 
+ Container pipeline-triage-postgres-1 Healthy 
+ Container pipeline-triage-kafka-1 Healthy 
+ Container pipeline-triage-redis-1 Healthy 
+ Container pipeline-triage-kafka-1 Healthy 
+ Container pipeline-triage-postgres-1 Healthy 
+ Container pipeline-triage-ingestion-service-1 Waiting 
+ Container pipeline-triage-incident-service-1 Waiting 
+ Container pipeline-triage-diagnosis-service-1 Waiting 
+ Container pipeline-triage-remediation-service-1 Waiting 
+ Container pipeline-triage-notification-service-1 Waiting 
+ Container pipeline-triage-redis-1 Waiting 
+ Container pipeline-triage-keycloak-1 Waiting 
+ Container pipeline-triage-notification-service-1 Healthy 
+ Container pipeline-triage-redis-1 Healthy 
+ Container pipeline-triage-keycloak-1 Healthy 
+ Container pipeline-triage-incident-service-1 Healthy 
+ Container pipeline-triage-ingestion-service-1 Healthy 
+ Container pipeline-triage-remediation-service-1 Healthy 
+ Container pipeline-triage-diagnosis-service-1 Healthy 
+ Container pipeline-triage-keycloak-1 Waiting 
+ Container pipeline-triage-redis-1 Waiting 
+ Container pipeline-triage-api-gateway-1 Waiting 
+ Container pipeline-triage-keycloak-1 Healthy 
+ Container pipeline-triage-redis-1 Healthy 
+ Container pipeline-triage-api-gateway-1 Healthy 
+ Container pipeline-triage-bff-1 Waiting 
+ Container pipeline-triage-bff-1 Healthy 
+ Container pipeline-triage-frontend-1 Waiting 
+ Container pipeline-triage-incident-service-1 Waiting 
+ Container pipeline-triage-diagnosis-service-1 Waiting 
+ Container pipeline-triage-notification-service-1 Waiting 
+ Container pipeline-triage-bff-1 Waiting 
+ Container pipeline-triage-keycloak-1 Waiting 
+ Container pipeline-triage-ingestion-service-1 Waiting 
+ Container pipeline-triage-remediation-service-1 Waiting 
+ Container pipeline-triage-api-gateway-1 Waiting 
+ Container pipeline-triage-frontend-1 Healthy 
+ Container pipeline-triage-ingestion-service-1 Healthy 
+ Container pipeline-triage-diagnosis-service-1 Healthy 
+ Container pipeline-triage-api-gateway-1 Healthy 
+ Container pipeline-triage-remediation-service-1 Healthy 
+ Container pipeline-triage-notification-service-1 Healthy 
+ Container pipeline-triage-incident-service-1 Healthy 
+ Container pipeline-triage-bff-1 Healthy 
+ Container pipeline-triage-keycloak-1 Healthy 
+ Container pipeline-triage-smoke-run-eb731d3b7c47 Creating 
+ smoke Your kernel does not support swap limit capabilities or the cgroup is not mounted. Memory limited without swap. 
+ Container pipeline-triage-smoke-run-eb731d3b7c47 Created 
+== scripts/check_ports.py
+  8080 api-gateway    HTTP 401
+  8086 bff            HTTP 401
+  8087 frontend       HTTP 200
+  8180 keycloak       HTTP 302
+  9090 prometheus     HTTP 302
+ 16686 jaeger         HTTP 200
+  3000 grafana        HTTP 200
+  4566 s3-emulator    HTTP 200
+PORTS PASS
+== scripts/smoke_test.py
+[PASS] INGESTOR token (client_credentials)
+[PASS] ENGINEER token (password grant)
+Run suffix: -smoke-bddc1f31
+[PASS] webhooks accepted (13 posted)
+[PASS] only exact re-deliveries are flagged as duplicates
+[PASS] incidents DIAGNOSED or RESOLVED within 120s (10 incidents)
+[PASS] a transient failure was resolved by an automatic retry (partner_feed_sync-smoke-bddc1f31)
+[PASS] a schema drift is pending approval (sales_daily_load-smoke-bddc1f31)
+[PASS] the engineer approves the schema drift fix (HTTP 200, status SUCCEEDED)
+[PASS] the approved incident is RESOLVED (sales_daily_load-smoke-bddc1f31: RESOLVED)
+[PASS] the BFF refuses a request without a session (HTTP 401)
+[PASS] the BFF lists incidents with the session cookie only (HTTP 200)
+[PASS] no token is exposed to the browser (HTTP 200)
+
+12 passed, 0 failed
+SMOKE TEST PASS
+== scripts/check_traces.py
+5 spans | ingestion-service
+5 spans | ingestion-service
+5 spans | ingestion-service
+5 spans | ingestion-service
+5 spans | ingestion-service
+25 spans | api-gateway,diagnosis-service,incident-service,ingestion-service,notification-service,remediation-service
+13 spans | api-gateway,ingestion-service
+27 spans | api-gateway,diagnosis-service,incident-service,ingestion-service,notification-service,remediation-service
+31 spans | api-gateway,diagnosis-service,incident-service,ingestion-service,notification-service,remediation-service
+31 spans | api-gateway,diagnosis-service,incident-service,ingestion-service,notification-service,remediation-service
+24 spans | api-gateway,diagnosis-service,incident-service,ingestion-service,notification-service,remediation-service
+26 spans | api-gateway,diagnosis-service,incident-service,ingestion-service,notification-service,remediation-service
+24 spans | api-gateway,diagnosis-service,incident-service,ingestion-service,notification-service,remediation-service
+24 spans | api-gateway,diagnosis-service,incident-service,ingestion-service,notification-service,remediation-service
+31 spans | api-gateway,diagnosis-service,incident-service,ingestion-service,notification-service,remediation-service
+15 spans | api-gateway,incident-service,ingestion-service
+13 spans | api-gateway,ingestion-service
+15 spans | api-gateway,incident-service,ingestion-service
+24 spans | api-gateway,diagnosis-service,incident-service,ingestion-service,notification-service,remediation-service
+5 spans | ingestion-service
+TRACE PASS: one trace spans all 5 services
+RESULT: PASS

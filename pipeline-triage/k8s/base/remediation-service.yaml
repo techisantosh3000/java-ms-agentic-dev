@@ -1,0 +1,132 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: remediation-service
+spec:
+  selector:
+    app.kubernetes.io/name: remediation-service
+  ports:
+    - name: http
+      port: 8084
+      targetPort: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: remediation-service
+spec:
+  replicas: 1
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 0
+      maxUnavailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: remediation-service
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: remediation-service
+    spec:
+      enableServiceLinks: false
+      # preStop (5s) plus Spring's graceful shutdown phase (25s) must fit.
+      terminationGracePeriodSeconds: 40
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      volumes:
+        - name: secrets
+          projected:
+            defaultMode: 0444
+            sources:
+              - secret: {name: triage-db, items: [{key: REMEDIATION_DB_PASSWORD, path: DB_PASSWORD}]}
+        - name: audit
+          persistentVolumeClaim:
+            claimName: remediation-service-audit
+        - name: tmp
+          emptyDir:
+            sizeLimit: 256Mi
+      containers:
+        - name: remediation-service
+          image: triage/remediation-service
+          # Keeps serving while the endpoint is removed from the Service.
+          lifecycle:
+            preStop:
+              exec:
+                command: ["sleep", "5"]
+          ports:
+            - name: http
+              containerPort: 8084
+          envFrom:
+            - configMapRef:
+                name: triage-config
+          env:
+            # One directory per pod, so replicas never append to the same file.
+            - name: POD_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+            - name: AUDIT_LOG_DIR
+              value: /var/log/triage/audit/$(POD_NAME)
+            - name: JAVA_TOOL_OPTIONS
+              value: -XX:MaxRAMPercentage=70
+            - name: DB_URL
+              value: jdbc:postgresql://postgres:5432/remediation
+            - name: DB_USER
+              value: remediation
+          resources:
+            requests:
+              cpu: 200m
+              memory: 384Mi
+            limits:
+              cpu: "1"
+              memory: 640Mi
+          startupProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: http
+            periodSeconds: 5
+            timeoutSeconds: 5
+            failureThreshold: 60
+          livenessProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 5
+          readinessProbe:
+            httpGet:
+              path: /actuator/health/readiness
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 5
+          volumeMounts:
+            - name: secrets
+              mountPath: /run/secrets
+              readOnly: true
+            - name: audit
+              mountPath: /var/log/triage/audit
+            - name: tmp
+              mountPath: /tmp
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+---
+# Audit trail of this service only (docs/AUDIT.md). Mounted by no other workload.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: remediation-service-audit
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 256Mi

@@ -1,0 +1,57 @@
+# ---- Secrets and local credentials: never commit ----
+.env
+.env.*
+!.env.example
+.run/
+*.pem
+*.key
+*.p12
+*.jks
+*.pfx
+terraform.tfvars
+*.auto.tfvars
+.claude/settings.local.json
+*.pom-backup
+
+# ---- Terraform ----
+.terraform/
+**/.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+# keep .terraform.lock.hcl committed
+
+# ---- Build output ----
+target/
+build/
+dist/
+coverage/
+node_modules/
+
+# ---- Raw logs and generated run output (large, hold ids that look like tokens) ----
+/logs/
+codegen/logs/
+codegen/usage.csv
+codegen/selftest.log
+evidence/emulator/*.log
+evidence/quality/verify.log
+evidence-archive/
+
+# ---- Submission and disk images ----
+*.zip
+*.vhdx
+
+# ---- IDE and OS ----
+.idea/
+*.iml
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
+
+# ---- Python ----
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/

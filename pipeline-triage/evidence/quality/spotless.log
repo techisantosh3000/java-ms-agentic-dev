@@ -1,0 +1,102 @@
+﻿[INFO] Scanning for projects...
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Build Order:
+[INFO] 
+[INFO] Pipeline Failure Triage Platform                                   [pom]
+[INFO] Triage Common                                                      [jar]
+[INFO] Ingestion Service                                                  [jar]
+[INFO] Incident Service                                                   [jar]
+[INFO] Diagnosis Service                                                  [jar]
+[INFO] Remediation Service                                                [jar]
+[INFO] Notification Service                                               [jar]
+[INFO] API Gateway                                                        [jar]
+[INFO] Backend for Frontend                                               [jar]
+[INFO] 
+[INFO] --------------< com.publicissapient.triage:triage-parent >--------------
+[INFO] Building Pipeline Failure Triage Platform 1.0.0-SNAPSHOT           [1/9]
+[INFO]   from pom.xml
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] --- spotless-maven-plugin:2.46.1:check (default-cli) @ triage-parent ---
+[INFO] 
+[INFO] --------------< com.publicissapient.triage:triage-common >--------------
+[INFO] Building Triage Common 1.0.0-SNAPSHOT                              [2/9]
+[INFO]   from triage-common\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- spotless-maven-plugin:2.46.1:check (default-cli) @ triage-common ---
+[INFO] Spotless.Java is keeping 53 files clean - 0 needs changes to be clean, 0 were already clean, 53 were skipped because caching determined they were already clean
+[INFO] 
+[INFO] ------------< com.publicissapient.triage:ingestion-service >------------
+[INFO] Building Ingestion Service 1.0.0-SNAPSHOT                          [3/9]
+[INFO]   from ingestion-service\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- spotless-maven-plugin:2.46.1:check (default-cli) @ ingestion-service ---
+[INFO] Spotless.Java is keeping 39 files clean - 0 needs changes to be clean, 0 were already clean, 39 were skipped because caching determined they were already clean
+[INFO] 
+[INFO] ------------< com.publicissapient.triage:incident-service >-------------
+[INFO] Building Incident Service 1.0.0-SNAPSHOT                           [4/9]
+[INFO]   from incident-service\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- spotless-maven-plugin:2.46.1:check (default-cli) @ incident-service ---
+[INFO] Spotless.Java is keeping 44 files clean - 0 needs changes to be clean, 0 were already clean, 44 were skipped because caching determined they were already clean
+[INFO] 
+[INFO] ------------< com.publicissapient.triage:diagnosis-service >------------
+[INFO] Building Diagnosis Service 1.0.0-SNAPSHOT                          [5/9]
+[INFO]   from diagnosis-service\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- spotless-maven-plugin:2.46.1:check (default-cli) @ diagnosis-service ---
+[INFO] Spotless.Java is keeping 74 files clean - 0 needs changes to be clean, 0 were already clean, 74 were skipped because caching determined they were already clean
+[INFO] 
+[INFO] -----------< com.publicissapient.triage:remediation-service >-----------
+[INFO] Building Remediation Service 1.0.0-SNAPSHOT                        [6/9]
+[INFO]   from remediation-service\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- spotless-maven-plugin:2.46.1:check (default-cli) @ remediation-service ---
+[INFO] Spotless.Java is keeping 43 files clean - 0 needs changes to be clean, 0 were already clean, 43 were skipped because caching determined they were already clean
+[INFO] 
+[INFO] ----------< com.publicissapient.triage:notification-service >-----------
+[INFO] Building Notification Service 1.0.0-SNAPSHOT                       [7/9]
+[INFO]   from notification-service\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- spotless-maven-plugin:2.46.1:check (default-cli) @ notification-service ---
+[INFO] Spotless.Java is keeping 34 files clean - 0 needs changes to be clean, 0 were already clean, 34 were skipped because caching determined they were already clean
+[INFO] 
+[INFO] ---------------< com.publicissapient.triage:api-gateway >---------------
+[INFO] Building API Gateway 1.0.0-SNAPSHOT                                [8/9]
+[INFO]   from api-gateway\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- spotless-maven-plugin:2.46.1:check (default-cli) @ api-gateway ---
+[INFO] Spotless.Java is keeping 12 files clean - 0 needs changes to be clean, 0 were already clean, 12 were skipped because caching determined they were already clean
+[INFO] 
+[INFO] -------------------< com.publicissapient.triage:bff >-------------------
+[INFO] Building Backend for Frontend 1.0.0-SNAPSHOT                       [9/9]
+[INFO]   from bff\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- spotless-maven-plugin:2.46.1:check (default-cli) @ bff ---
+[INFO] Spotless.Java is keeping 26 files clean - 0 needs changes to be clean, 0 were already clean, 26 were skipped because caching determined they were already clean
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Summary for Pipeline Failure Triage Platform 1.0.0-SNAPSHOT:
+[INFO] 
+[INFO] Pipeline Failure Triage Platform ................... SUCCESS [  0.567 s]
+[INFO] Triage Common ...................................... SUCCESS [  0.091 s]
+[INFO] Ingestion Service .................................. SUCCESS [  0.073 s]
+[INFO] Incident Service ................................... SUCCESS [  0.099 s]
+[INFO] Diagnosis Service .................................. SUCCESS [  0.136 s]
+[INFO] Remediation Service ................................ SUCCESS [  0.086 s]
+[INFO] Notification Service ............................... SUCCESS [  0.058 s]
+[INFO] API Gateway ........................................ SUCCESS [  0.060 s]
+[INFO] Backend for Frontend ............................... SUCCESS [  0.067 s]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  1.937 s
+[INFO] Finished at: 2026-12-04T00:54:57+05:30
+[INFO] ------------------------------------------------------------------------

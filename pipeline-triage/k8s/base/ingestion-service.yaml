@@ -1,0 +1,124 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: ingestion-service
+spec:
+  selector:
+    app.kubernetes.io/name: ingestion-service
+  ports:
+    - name: http
+      port: 8081
+      targetPort: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ingestion-service
+spec:
+  # Starting count; the HPA scales from here. Applying it also revives a deployment scaled to 0,
+  # which an HPA leaves alone.
+  replicas: 1
+  # Replace the pod instead of running two side by side: the node has no memory to spare.
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 0
+      maxUnavailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: ingestion-service
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: ingestion-service
+    spec:
+      enableServiceLinks: false
+      # preStop (5s) plus Spring's graceful shutdown phase (25s) must fit.
+      terminationGracePeriodSeconds: 40
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      volumes:
+        - name: audit
+          persistentVolumeClaim:
+            claimName: ingestion-service-audit
+        - name: tmp
+          emptyDir:
+            sizeLimit: 256Mi
+      containers:
+        - name: ingestion-service
+          image: triage/ingestion-service
+          # Keeps serving while the endpoint is removed from the Service.
+          lifecycle:
+            preStop:
+              exec:
+                command: ["sleep", "5"]
+          ports:
+            - name: http
+              containerPort: 8081
+          envFrom:
+            - configMapRef:
+                name: triage-config
+          env:
+            # One directory per pod, so replicas never append to the same file.
+            - name: POD_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+            - name: AUDIT_LOG_DIR
+              value: /var/log/triage/audit/$(POD_NAME)
+            - name: JAVA_TOOL_OPTIONS
+              value: -XX:MaxRAMPercentage=70
+          resources:
+            requests:
+              cpu: 200m
+              memory: 384Mi
+            limits:
+              cpu: "1"
+              memory: 640Mi
+          # Allows five minutes for a start on a busy laptop before liveness applies.
+          startupProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: http
+            periodSeconds: 5
+            timeoutSeconds: 5
+            failureThreshold: 60
+          livenessProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 5
+          readinessProbe:
+            httpGet:
+              path: /actuator/health/readiness
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 5
+          volumeMounts:
+            - name: audit
+              mountPath: /var/log/triage/audit
+            - name: tmp
+              mountPath: /tmp
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+---
+# Audit trail of this service only (docs/AUDIT.md). Mounted by no other workload.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: ingestion-service-audit
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 256Mi

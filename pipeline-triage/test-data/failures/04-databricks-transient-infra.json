@@ -1,0 +1,14 @@
+{
+  "pipelineId": "customer_360_job",
+  "taskId": "write_delta_gold",
+  "runId": "882734119220456",
+  "failedAt": "2026-11-26T07:42:51Z",
+  "attempt": 1,
+  "errorMessage": "java.io.IOException: Operation failed: \"The server is busy.\", 503, PUT, https://datalake.dfs.core.windows.net/gold/customer_360/_delta_log/00000000000000000412.json?resource=file. Caused by: java.net.SocketException: Connection reset",
+  "logUrl": "https://adb-1234567890123456.7.azuredatabricks.net/#job/5521/run/882734119220456",
+  "attributes": {
+    "jobId": "5521",
+    "clusterId": "1126-074012-abcd1234",
+    "expectedCategory": "TRANSIENT_INFRA"
+  }
+}

@@ -1,0 +1,47 @@
+# Images published by CI. OWNER/REPO and TAG are placeholders: CD replaces them (without committing) with
+# kustomize edit set image triage/<service>=ghcr.io/<owner>/<repo>/<service>:<tag>
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - ../../base
+
+images:
+  - name: triage/ingestion-service
+    newName: ghcr.io/OWNER/REPO/ingestion-service
+    newTag: TAG
+  - name: triage/incident-service
+    newName: ghcr.io/OWNER/REPO/incident-service
+    newTag: TAG
+  - name: triage/diagnosis-service
+    newName: ghcr.io/OWNER/REPO/diagnosis-service
+    newTag: TAG
+  - name: triage/remediation-service
+    newName: ghcr.io/OWNER/REPO/remediation-service
+    newTag: TAG
+  - name: triage/notification-service
+    newName: ghcr.io/OWNER/REPO/notification-service
+    newTag: TAG
+  - name: triage/api-gateway
+    newName: ghcr.io/OWNER/REPO/api-gateway
+    newTag: TAG
+  - name: triage/bff
+    newName: ghcr.io/OWNER/REPO/bff
+    newTag: TAG
+  - name: triage/frontend
+    newName: ghcr.io/OWNER/REPO/frontend
+    newTag: TAG
+
+# The services are the only Deployments. The secret ghcr-pull is created by Terraform when
+# registry_username is set.
+patches:
+  - target:
+      kind: Deployment
+    patch: |-
+      - op: add
+        path: /spec/template/spec/containers/0/imagePullPolicy
+        value: IfNotPresent
+      - op: add
+        path: /spec/template/spec/imagePullSecrets
+        value:
+          - name: ghcr-pull

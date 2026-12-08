@@ -1,0 +1,147 @@
+"Issue Id","Issue Type","Parent","Summary","Description","Story Points","Labels"
+"E1","Epic","","Failure Ingestion","Milestone M2","","triage M2"
+"S1","Story","E1","As an orchestrator I can POST a failure webhook and get 202 with an eventId","Acceptance criteria:
+Given a valid Airflow payload and an INGESTOR token
+When POST /api/v1/webhooks/airflow
+Then 202 with eventId and a 64-hex fingerprint
+And pipeline.failure.received.v1 is published","5","triage M2 S1"
+"S1-T1","Sub-task","S1","Implement FailurePayloadParser strategies (airflow, adf, databricks, generic)","","","triage M2 S1"
+"S1-T2","Sub-task","S1","Implement Fingerprinter with error normalisation","","","triage M2 S1"
+"S1-T3","Sub-task","S1","Implement WebhookController + DTO validation","","","triage M2 S1"
+"S1-T4","Sub-task","S1","Kafka producer for pipeline.failure.received.v1","","","triage M2 S1"
+"S2","Story","E1","As the platform I drop duplicate webhooks for the same run/task","Acceptance criteria:
+Given the same runId+taskId is posted twice within 24h
+Then the second call returns 202 with duplicate=true
+And no second event is published","3","triage M2 S2"
+"S2-T1","Sub-task","S2","Redis SET NX idempotency key with 24h TTL","","","triage M2 S2"
+"S2-T2","Sub-task","S2","Fail-open when Redis is unavailable","","","triage M2 S2"
+"S3","Story","E1","As security I want secrets and PII redacted from error messages","Acceptance criteria:
+Given an error containing an email, a bearer token and a JDBC password
+When normalised
+Then all three are replaced by [REDACTED]","3","triage M2 S3"
+"S3-T1","Sub-task","S3","Implement LogRedactor with unit tests","","","triage M2 S3"
+"S3-T2","Sub-task","S3","Truncate errorMessage to 8KB","","","triage M2 S3"
+"E2","Epic","","Incident Management","Milestone M2","","triage M2"
+"S4","Story","E2","As an engineer repeated failures with the same fingerprint roll up into one incident","Acceptance criteria:
+Given an OPEN incident with fingerprint F
+When another failure with fingerprint F arrives
+Then occurrenceCount increases by 1
+And no incident.opened.v1 is published","5","triage M2 S4"
+"S4-T1","Sub-task","S4","Incident aggregate + IncidentStatus state machine","","","triage M2 S4"
+"S4-T2","Sub-task","S4","Partial unique index on fingerprint (Flyway V1)","","","triage M2 S4"
+"S4-T3","Sub-task","S4","Idempotent consumer (processed_event)","","","triage M2 S4"
+"S5","Story","E2","As a viewer I can list and view incidents with filters and paging","Acceptance criteria:
+Given 25 incidents
+When GET /api/v1/incidents?status=OPEN&size=20
+Then 20 items are returned and totalElements matches","3","triage M2 S5"
+"S5-T1","Sub-task","S5","IncidentController + query service","","","triage M2 S5"
+"S5-T2","Sub-task","S5","Indexes (status, opened_at), (pipeline_id, opened_at)","","","triage M2 S5"
+"S6","Story","E2","As an engineer I can resolve an incident and optionally save a known fix","Acceptance criteria:
+Given a DIAGNOSED incident
+When POST /resolve with saveAsKnownFix=true
+Then status=RESOLVED and incident.resolved.v1 is published with saveAsKnownFix=true
+And resolving a RESOLVED incident returns 409","3","triage M2 S6"
+"S6-T1","Sub-task","S6","Resolve/dismiss commands","","","triage M2 S6"
+"S6-T2","Sub-task","S6","@ControllerAdvice mapping IllegalStateTransition to 409","","","triage M2 S6"
+"E3","Epic","","AI Diagnosis","Milestone M2","","triage M2"
+"S7","Story","E3","As an engineer every incident gets a root-cause category, confidence and suggested fix","Acceptance criteria:
+Given incident.opened.v1 with 'cannot resolve discount_pct given input columns'
+Then incident.diagnosed.v1 has category=SCHEMA_DRIFT, source=RULE, confidence>=0.9","8","triage M2 S7"
+"S7-T1","Sub-task","S7","Chain: KnownFix -> Rule -> LLM -> Fallback handlers","","","triage M2 S7"
+"S7-T2","Sub-task","S7","Rule classifier regex table","","","triage M2 S7"
+"S7-T3","Sub-task","S7","Diagnosis persistence + unique(incident_id)","","","triage M2 S7"
+"S8","Story","E3","As the platform I use an LLM for errors that rules cannot classify","Acceptance criteria:
+Given an error matching no rule and the stub LLM returns DATA_QUALITY 0.7
+Then source=LLM and category=DATA_QUALITY
+And invalid LLM JSON falls back to UNKNOWN with confidence 0","8","triage M2 S8"
+"S8-T1","Sub-task","S8","LlmClient port + Spring AI adapter + deterministic stub adapter","","","triage M2 S8"
+"S8-T2","Sub-task","S8","PromptFactory with delimited log block","","","triage M2 S8"
+"S8-T3","Sub-task","S8","Output schema validation","","","triage M2 S8"
+"S9","Story","E3","As the platform I reuse confirmed fixes for recurring fingerprints without calling the LLM","Acceptance criteria:
+Given incident.resolved.v1 with saveAsKnownFix=true for fingerprint F
+When a new incident with F opens
+Then source=KNOWN_FIX and the LLM is not called","5","triage M2 S9"
+"S9-T1","Sub-task","S9","KnownFix aggregate + Redis cache-aside","","","triage M2 S9"
+"S9-T2","Sub-task","S9","Known-fix REST endpoints","","","triage M2 S9"
+"E4","Epic","","Remediation","Milestone M2","","triage M2"
+"S10","Story","E4","As the platform I auto-retry low-risk failures above the confidence threshold","Acceptance criteria:
+Given category=TRANSIENT_INFRA, confidence=0.85 and attempt 1
+Then an AUTO_RETRY action is executed via OrchestratorClient
+And remediation.executed.v1 has status=SUCCEEDED","5","triage M2 S10"
+"S10-T1","Sub-task","S10","RemediationPolicy evaluation","","","triage M2 S10"
+"S10-T2","Sub-task","S10","RemediationActionFactory","","","triage M2 S10"
+"S10-T3","Sub-task","S10","OrchestratorClient port + simulated adapter","","","triage M2 S10"
+"S11","Story","E4","As an engineer I approve or reject proposed remediations","Acceptance criteria:
+Given category=SCHEMA_DRIFT
+Then the action is PENDING_APPROVAL and remediation.proposed.v1 is published
+When an ENGINEER approves
+Then status moves to EXECUTING then SUCCEEDED/FAILED
+And a VIEWER approving gets 403","5","triage M2 S11"
+"S11-T1","Sub-task","S11","Approve/reject endpoints with @PreAuthorize","","","triage M2 S11"
+"S11-T2","Sub-task","S11","Optimistic locking on action","","","triage M2 S11"
+"E5","Epic","","Notification","Milestone M3","","triage M3"
+"S12","Story","E5","As on-call I receive an alert for new, diagnosed and resolved incidents","Acceptance criteria:
+Given incident.diagnosed.v1
+Then every enabled channel gets one message with category, confidence and suggested fix
+And delivery is recorded","3","triage M3 S12"
+"S12-T1","Sub-task","S12","Observer: Notifier implementations (log, slack)","","","triage M3 S12"
+"S12-T2","Sub-task","S12","Delivery log + retry","","","triage M3 S12"
+"E6","Epic","","Security & API Gateway","Milestone M2","","triage M2"
+"S13","Story","E6","As security all APIs require a valid JWT and enforce RBAC","Acceptance criteria:
+Given no token
+Then 401
+Given a VIEWER token on POST /resolve
+Then 403
+Given an ENGINEER token
+Then 200","5","triage M2 S13"
+"S13-T1","Sub-task","S13","Keycloak realm export (roles, clients, test users)","","","triage M2 S13"
+"S13-T2","Sub-task","S13","Resource server config in every service","","","triage M2 S13"
+"S13-T3","Sub-task","S13","Role hierarchy ADMIN>ENGINEER>VIEWER","","","triage M2 S13"
+"S14","Story","E6","As the platform all traffic enters through the gateway with routing, rate limiting and correlation IDs","Acceptance criteria:
+Given a request without X-Correlation-Id
+Then the gateway adds one and it appears in downstream logs
+And more than 50 req/s per client returns 429","3","triage M2 S14"
+"S14-T1","Sub-task","S14","Spring Cloud Gateway routes","","","triage M2 S14"
+"S14-T2","Sub-task","S14","CorrelationIdFilter","","","triage M2 S14"
+"S14-T3","Sub-task","S14","Redis rate limiter","","","triage M2 S14"
+"S15","Story","E6","As security no secrets are hard-coded","Acceptance criteria:
+Given the repository
+When gitleaks runs in CI
+Then zero findings","2","triage M2 S15"
+"S15-T1","Sub-task","S15",".env.example + env placeholders","","","triage M2 S15"
+"S15-T2","Sub-task","S15","gitleaks CI step","","","triage M2 S15"
+"E7","Epic","","Resilience & Messaging","Milestone M3","","triage M3"
+"S16","Story","E7","As the platform failed messages are retried with backoff and then sent to a DLQ","Acceptance criteria:
+Given a consumer throws 3 times
+Then the message lands on <topic>.dlq with the exception headers
+And the partition continues processing","5","triage M3 S16"
+"S16-T1","Sub-task","S16","DefaultErrorHandler + ExponentialBackOff","","","triage M3 S16"
+"S16-T2","Sub-task","S16","DeadLetterPublishingRecoverer","","","triage M3 S16"
+"S16-T3","Sub-task","S16","Topic config (partitions, retention)","","","triage M3 S16"
+"S17","Story","E7","As the platform LLM and orchestrator outages do not cascade","Acceptance criteria:
+Given the LLM fails 5 of 10 calls
+Then the circuit opens and diagnoses return FALLBACK/UNKNOWN without waiting for timeouts","3","triage M3 S17"
+"S17-T1","Sub-task","S17","Resilience4j circuit breaker + timeouts","","","triage M3 S17"
+"S17-T2","Sub-task","S17","Structured JSON logging with correlationId","","","triage M3 S17"
+"E8","Epic","","Quality, Delivery & Observability","Milestone M4-M6","","triage M4-M6"
+"S18","Story","E8","As QA every story has BDD scenarios, mocked integration tests and 60%+ unit coverage","Acceptance criteria:
+Given mvn verify
+Then JaCoCo line coverage >= 60% per service
+And Cucumber scenarios tagged with story keys pass","8","triage M4-M6 S18"
+"S18-T1","Sub-task","S18","Test data builders + scenario catalogue","","","triage M4-M6 S18"
+"S18-T2","Sub-task","S18","WireMock/Testcontainers integration tests","","","triage M4-M6 S18"
+"S18-T3","Sub-task","S18","Cucumber features per epic","","","triage M4-M6 S18"
+"S19","Story","E8","As DevOps the platform deploys to Kubernetes from CI/CD with Terraform-provisioned infra","Acceptance criteria:
+Given a merge to main
+Then CI builds, tests, scans, pushes images
+And CD deploys and the smoke test passes","8","triage M4-M6 S19"
+"S19-T1","Sub-task","S19","Multi-stage Dockerfiles + compose","","","triage M4-M6 S19"
+"S19-T2","Sub-task","S19","Terraform modules","","","triage M4-M6 S19"
+"S19-T3","Sub-task","S19","K8s manifests","","","triage M4-M6 S19"
+"S19-T4","Sub-task","S19","CI/CD pipelines","","","triage M4-M6 S19"
+"S20","Story","E8","As a platform lead I see MTTD, category mix, LLM latency and traces","Acceptance criteria:
+Given the demo flow
+Then the Grafana dashboard shows the incident and Jaeger shows one trace webhook->notification","5","triage M4-M6 S20"
+"S20-T1","Sub-task","S20","Micrometer custom metrics","","","triage M4-M6 S20"
+"S20-T2","Sub-task","S20","Grafana dashboard JSON","","","triage M4-M6 S20"
+"S20-T3","Sub-task","S20","OpenTelemetry -> Jaeger","","","triage M4-M6 S20"

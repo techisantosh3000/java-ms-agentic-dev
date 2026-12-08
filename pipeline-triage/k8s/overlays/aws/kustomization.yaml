@@ -1,0 +1,186 @@
+# The platform with PostgreSQL, Redis, the object store and the secrets in AWS (infra/terraform/aws). Only
+# configuration differs from the base: no service code changes. Render only; never applied from this project.
+# Prerequisite on the cluster: the External Secrets Operator with an IAM role that may read the secrets.
+# Replace every CHANGE value with the matching "terraform output".
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: triage
+
+resources:
+  - namespace.yaml
+  # CI images (placeholders OWNER/REPO/TAG) on top of the base.
+  - ../registry
+  - external-secrets.yaml
+  - networkpolicy-aws.yaml
+
+patches:
+  # Endpoints of the managed services.
+  - target:
+      kind: ConfigMap
+      name: triage-config
+    patch: |-
+      apiVersion: v1
+      kind: ConfigMap
+      metadata:
+        name: triage-config
+      data:
+        # redis_host
+        REDIS_HOST: CHANGE.cache.amazonaws.com
+        REDIS_PORT: "6379"
+        SPRING_DATA_REDIS_SSL_ENABLED: "true"
+        # log_archive_endpoint, log_archive_bucket
+        # Empty endpoint: the adapter targets real AWS S3 in AWS_REGION.
+        AWS_ENDPOINT_URL_S3: ""
+        LOG_ARCHIVE_PUBLIC_ENDPOINT: ""
+        LOG_ARCHIVE_BUCKET: CHANGE-triage-failure-logs
+        AWS_REGION: us-east-1
+  # Redis AUTH, for the services that use Redis.
+  - target:
+      kind: Deployment
+      name: ingestion-service|diagnosis-service|api-gateway|bff
+    path: redis-auth-patch.yaml
+  # db_urls["incident"]: database per service.
+  - target:
+      kind: Deployment
+      name: incident-service
+    patch: |-
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: incident-service
+      spec:
+        template:
+          spec:
+            containers:
+              - name: incident-service
+                env:
+                  - name: DB_URL
+                    value: jdbc:postgresql://CHANGE.us-east-1.rds.amazonaws.com:5432/incident?sslmode=require
+  # db_urls["diagnosis"]: database per service.
+  - target:
+      kind: Deployment
+      name: diagnosis-service
+    patch: |-
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: diagnosis-service
+      spec:
+        template:
+          spec:
+            containers:
+              - name: diagnosis-service
+                env:
+                  - name: DB_URL
+                    value: jdbc:postgresql://CHANGE.us-east-1.rds.amazonaws.com:5432/diagnosis?sslmode=require
+  # db_urls["remediation"]: database per service.
+  - target:
+      kind: Deployment
+      name: remediation-service
+    patch: |-
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: remediation-service
+      spec:
+        template:
+          spec:
+            containers:
+              - name: remediation-service
+                env:
+                  - name: DB_URL
+                    value: jdbc:postgresql://CHANGE.us-east-1.rds.amazonaws.com:5432/remediation?sslmode=require
+  # db_urls["notification"]: database per service.
+  - target:
+      kind: Deployment
+      name: notification-service
+    patch: |-
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: notification-service
+      spec:
+        template:
+          spec:
+            containers:
+              - name: notification-service
+                env:
+                  - name: DB_URL
+                    value: jdbc:postgresql://CHANGE.us-east-1.rds.amazonaws.com:5432/notification?sslmode=require
+  # The in-cluster stand-ins are not deployed.
+  - patch: |-
+      $patch: delete
+      apiVersion: apps/v1
+      kind: StatefulSet
+      metadata:
+        name: postgres
+  - patch: |-
+      $patch: delete
+      apiVersion: v1
+      kind: Service
+      metadata:
+        name: postgres
+  - patch: |-
+      $patch: delete
+      apiVersion: batch/v1
+      kind: CronJob
+      metadata:
+        name: postgres-backup
+  - patch: |-
+      $patch: delete
+      apiVersion: v1
+      kind: PersistentVolumeClaim
+      metadata:
+        name: postgres-backup
+  - patch: |-
+      $patch: delete
+      apiVersion: apps/v1
+      kind: StatefulSet
+      metadata:
+        name: redis
+  - patch: |-
+      $patch: delete
+      apiVersion: v1
+      kind: Service
+      metadata:
+        name: redis
+  - patch: |-
+      $patch: delete
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: s3-emulator
+  - patch: |-
+      $patch: delete
+      apiVersion: v1
+      kind: Service
+      metadata:
+        name: s3-emulator
+  - patch: |-
+      $patch: delete
+      apiVersion: networking.k8s.io/v1
+      kind: NetworkPolicy
+      metadata:
+        name: allow-postgres
+  - patch: |-
+      $patch: delete
+      apiVersion: networking.k8s.io/v1
+      kind: NetworkPolicy
+      metadata:
+        name: allow-redis
+  - patch: |-
+      $patch: delete
+      apiVersion: networking.k8s.io/v1
+      kind: NetworkPolicy
+      metadata:
+        name: allow-s3-emulator
+  # The objects.localhost route (fourth rule of the ingress); the test fails the build if the order changes.
+  - target:
+      kind: Ingress
+      name: triage
+    patch: |-
+      - op: test
+        path: /spec/rules/3/host
+        value: objects.localhost
+      - op: remove
+        path: /spec/rules/3

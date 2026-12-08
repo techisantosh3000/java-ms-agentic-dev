@@ -1,0 +1,12 @@
+# ConfigMaps generated from the files that docker compose mounts, so both environments share one copy.
+# Included by k8s/base. It lives here because kustomize only reads files below the kustomization's own folder.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+configMapGenerator:
+  - name: postgres-init
+    files:
+      - 01-init-databases.sh=init-databases.sh
+      - init-databases.sql=init-databases.sql
+  - name: keycloak-realm
+    files:
+      - triage-realm.json=keycloak/triage-realm.json

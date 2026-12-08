@@ -1,0 +1,26 @@
+Raise Delivery Pipeline, Code Craft, Data Design and Test Automation. Never read or print `.env`. No git push. No literal credentials anywhere. Everything must be runnable offline except where a step says "human runs". Do not lower any existing threshold. If something fails, record the real result in the docs; do not hide it.
+
+PART A - CI quality gates (Delivery Pipeline, Code Craft)
+1. Parent `pom.xml` (pluginManagement + build): Spotless (google-java-format or the style already used; `check` bound to verify), Checkstyle (checkstyle.xml in repo root, failOnViolation true, severity error; start from the existing style so the build passes: fix real violations, do not disable rules wholesale), SpotBugs (threshold Medium, effort Default, with `spotbugs-exclude.xml` listing each exclusion with a reason), OWASP dependency-check (failBuildOnCVSS 9, `skip` property default false, suppression file with reasons, offline-friendly: document that the first run downloads the NVD data).
+2. `.github/workflows/ci.yml`: add jobs `quality` (spotless:check, checkstyle:check, spotbugs:check), `dependency-check` (continue-on-error false), `image-scan` (Trivy before any push, HIGH/CRITICAL fixed only), keep `contract-tests`. Upload every report as an artifact. Pin actions to verified versions.
+3. `docs/CI_CD.md`: update the job table (job -> proves -> local command -> evidence file) and keep "delivered locally" separate from "designed for cloud".
+4. `scripts/quality.ps1` and `scripts/quality.sh`: run the same gates locally and save outputs under `evidence/quality/`.
+
+PART B - Architecture and code craft
+1. ArchUnit (test scope) in a shared test module or each service: layering (controller -> service -> repository, no reverse), no cross-service package imports, controllers do not touch repositories, no `System.out`, no field injection, DTOs not used as entities. One test class per service named `*ArchitectureTest`. Fix real violations in code with minimal changes; any allowed exception is listed with a reason in the test.
+2. Keep the `*Contract*` OpenAPI tests. Add `docs/CODE_QUALITY.md`: the rule list, the command that runs each, where the report lands, and the result of the last run (real output).
+3. `docs/06-design-patterns.md`: each pattern claim cites an existing class in backticks (gate checks the file exists).
+
+PART C - Data design evidence
+1. `scripts/data_evidence.py` (+ test with a fake runner) that, against the running Compose Postgres (human runs it), writes `docs/evidence/data/`: `EXPLAIN (ANALYZE, BUFFERS)` output for the hot queries (incident lookup by tenant and status, diagnosis by incident, remediation by incident, notification by recipient; take the real queries from the repositories), index list per table, and table row counts. Add or adjust indexes through a NEW Flyway migration only if the plan shows a sequential scan on a large table; say why.
+2. Backup and restore drill `scripts/backup_restore_drill.py` (+ test): `pg_dump` per service database inside the container, restore into a fresh scratch database, compare row counts per table, write `docs/evidence/data/backup-restore.md` with RESULT: PASS or FAIL. No passwords in arguments: use the container environment.
+3. Migration test: from an empty database apply all Flyway migrations, then run the app's repository tests; also a test that the migration checksums are validated (Flyway validate) in each service.
+4. `docs/DATA.md`: ownership table (service -> database -> role -> migrations), retention and archival rules per table (what is archived, when, to which bucket), indexing rationale linked to the EXPLAIN files, backup/restore procedure and RPO/RTO as targets (labelled targets, not measured), multi-tenant isolation tests.
+
+PART D - Test automation
+1. JaCoCo: `check` goal at the existing threshold (do not lower it) in every service; aggregate report module or script; quote the threshold with file and line in `docs/TESTING.md` and the real measured coverage per service.
+2. Mutation testing: PIT (pitest-maven, JUnit5 plugin) on the diagnosis rules/classification package and the incident state machine only, `mutationThreshold` set to the achieved score rounded down (if below 60, add targeted tests until it passes); report path under `evidence/quality/pit/`; command in `docs/TESTING.md`.
+3. Traceability: regenerate `docs/TRACEABILITY.md` with `scripts/gen_traceability.py`; Gaps section must be empty or each gap justified; add the check to `scripts/check_verdict13.py` if it exists, else create `scripts/check_quality.py` (+ test) that fails when: any of Spotless/Checkstyle/SpotBugs/dependency-check/ArchUnit/PIT/JaCoCo is missing from the parent pom or ci.yml, `docs/CODE_QUALITY.md` / `docs/DATA.md` / `docs/TESTING.md` are missing, or the data evidence files are missing.
+4. Test inventory table in the README updated (suite, what it proves, path, highest value first).
+
+Run `mvn -B -ntp verify` (if Maven and a JDK 21 are available; otherwise say they are missing and run what you can), `python -m pytest -q codegen/tests`, `python scripts/third_party_scan.py`, `python scripts/secret_scan_evidence.py`, `python scripts/check_quality.py`. FINISH: list per part done / not done, real measured numbers, and the commands the human must run (data_evidence, backup_restore_drill) in order.

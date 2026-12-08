@@ -1,0 +1,126 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: keycloak
+spec:
+  selector:
+    app.kubernetes.io/name: keycloak
+  ports:
+    - name: http
+      port: 8180
+      targetPort: http
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: keycloak
+spec:
+  serviceName: keycloak
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: keycloak
+  template:
+    metadata:
+      annotations:
+        triage/writable-root-fs: "start-up augmentation writes below /opt/keycloak"
+      labels:
+        app.kubernetes.io/name: keycloak
+    spec:
+      enableServiceLinks: false
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+        # The image's own user; its files belong to group 0.
+        runAsUser: 1000
+        runAsGroup: 0
+        fsGroup: 1000
+      containers:
+        - name: keycloak
+          image: quay.io/keycloak/keycloak:26.0
+          # The realm is imported only if it does not exist yet; purge the volume to import it again.
+          # Keycloak reads credentials from its environment only: export them from the mounted files.
+          command: ["/bin/bash", "-c"]
+          args:
+            - 'for f in /run/secrets/*; do export "${f##*/}=$(cat "$f")"; done; exec /opt/keycloak/bin/kc.sh start-dev --import-realm'
+          ports:
+            - name: http
+              containerPort: 8180
+            - name: management
+              containerPort: 9000
+          env:
+            - name: KC_HTTP_PORT
+              value: "8180"
+            # Fixed public URL (token issuer), while services call Keycloak as http://keycloak:8180.
+            - name: KC_HOSTNAME
+              value: http://auth.localhost
+            - name: KC_HOSTNAME_BACKCHANNEL_DYNAMIC
+              value: "true"
+            - name: KC_HEALTH_ENABLED
+              value: "true"
+          resources:
+            requests:
+              cpu: 200m
+              memory: 512Mi
+            limits:
+              cpu: "1"
+              memory: 1Gi
+          startupProbe:
+            httpGet:
+              path: /health/started
+              port: management
+            periodSeconds: 5
+            timeoutSeconds: 5
+            failureThreshold: 60
+          readinessProbe:
+            httpGet:
+              path: /health/ready
+              port: management
+            periodSeconds: 10
+            timeoutSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /health/live
+              port: management
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 6
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: secrets
+              mountPath: /run/secrets
+              readOnly: true
+            # Only the embedded database; the rest of /opt/keycloak/data stays as shipped.
+            - name: data
+              mountPath: /opt/keycloak/data/h2
+              # Keycloak never re-imports an existing realm. Bump this after changing the realm file;
+              # the previous database stays on the volume.
+              subPath: realm-v2
+            - name: realm
+              mountPath: /opt/keycloak/data/import
+              readOnly: true
+      volumes:
+        - name: secrets
+          projected:
+            defaultMode: 0444
+            sources:
+              - secret: {name: triage-keycloak, items: [{key: KC_BOOTSTRAP_ADMIN_PASSWORD, path: KC_BOOTSTRAP_ADMIN_PASSWORD}, {key: TRIAGE_ORCHESTRATOR_SECRET, path: TRIAGE_ORCHESTRATOR_SECRET}, {key: TRIAGE_DEV_PASSWORD, path: TRIAGE_DEV_PASSWORD}, {key: TRIAGE_BFF_CLIENT_SECRET, path: TRIAGE_BFF_CLIENT_SECRET}, {key: KC_BOOTSTRAP_ADMIN_USERNAME, path: KC_BOOTSTRAP_ADMIN_USERNAME}]}
+        - name: realm
+          configMap:
+            name: keycloak-realm
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+        labels:
+          app.kubernetes.io/part-of: pipeline-triage
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        storageClassName: local-path
+        resources:
+          requests:
+            storage: 1Gi

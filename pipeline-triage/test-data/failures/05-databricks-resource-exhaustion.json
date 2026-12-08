@@ -1,0 +1,14 @@
+{
+  "pipelineId": "clickstream_sessionise",
+  "taskId": "build_sessions",
+  "runId": "882734119229981",
+  "failedAt": "2026-11-26T08:10:33Z",
+  "attempt": 2,
+  "errorMessage": "org.apache.spark.SparkException: Job aborted due to stage failure: Task 37 in stage 12.0 failed 4 times, most recent failure: Lost task 37.3 in stage 12.0 (TID 2211) (10.139.64.12 executor 6): java.lang.OutOfMemoryError: Java heap space\n\tat java.base/java.util.Arrays.copyOf(Arrays.java:3537)",
+  "logUrl": "https://adb-1234567890123456.7.azuredatabricks.net/#job/6610/run/882734119229981",
+  "attributes": {
+    "jobId": "6610",
+    "clusterId": "1126-080122-efgh5678",
+    "expectedCategory": "RESOURCE_EXHAUSTION"
+  }
+}

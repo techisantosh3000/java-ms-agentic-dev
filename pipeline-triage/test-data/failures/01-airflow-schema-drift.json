@@ -1,0 +1,15 @@
+{
+  "pipelineId": "sales_daily_load",
+  "taskId": "transform_orders",
+  "runId": "scheduled__2026-11-26T02:00:00+00:00",
+  "failedAt": "2026-11-26T02:14:05Z",
+  "attempt": 1,
+  "errorMessage": "pyspark.errors.exceptions.captured.AnalysisException: [UNRESOLVED_COLUMN.WITH_SUGGESTION] Column 'customer_tier' does not exist. Did you mean one of the following? [customer_id, customer_type, order_total]; line 1 pos 45;\n'Project [order_id#12, 'customer_tier]",
+  "logUrl": "https://airflow.example.com/dags/sales_daily_load/grid?dag_run_id=scheduled__2026-11-26T02%3A00%3A00%2B00%3A00&task_id=transform_orders",
+  "attributes": {
+    "dagId": "sales_daily_load",
+    "hostname": "airflow-worker-2",
+    "operator": "SparkSubmitOperator",
+    "expectedCategory": "SCHEMA_DRIFT"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "pipelineId": "pl_ingest_crm_contacts",
+  "taskId": "Copy_CRM_To_Lake",
+  "runId": "0d9e4b21-6a3f-4e7c-b8d2-5c1f0a9e3b47",
+  "failedAt": "2026-11-26T09:05:18Z",
+  "attempt": 1,
+  "errorMessage": "ErrorCode=AdlsGen2OperationFailed,'ADLS Gen2 operation failed for: Operation returned an invalid status code 'Forbidden'. Account: 'crmlake'. Status code: 403. ErrorCode: 'AuthorizationPermissionMismatch'. Message: 'This request is not authorized to perform this operation using this permission.' Requested by svc-adf@contoso.example with Authorization: Bearer <example-token> and connection Server=tcp:crm.example;User ID=etl;password=<example>'",
+  "logUrl": "https://adf.azure.com/monitoring/pipelineruns/0d9e4b21-6a3f-4e7c-b8d2-5c1f0a9e3b47",
+  "attributes": {
+    "factoryName": "adf-triage-demo",
+    "activityType": "Copy",
+    "note": "contains fake PII and credentials to exercise redaction (S3)",
+    "expectedCategory": "AUTH_PERMISSION"
+  }
+}

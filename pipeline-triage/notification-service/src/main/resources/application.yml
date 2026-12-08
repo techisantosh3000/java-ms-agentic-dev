@@ -1,0 +1,105 @@
+server:
+  port: 8085
+
+spring:
+  config:
+    # Secrets are files; each file name is the property key (config/secrets.manifest.yaml).
+    import: optional:configtree:/run/secrets/
+  application:
+    name: notification-service
+  mvc:
+    problemdetails:
+      enabled: true
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/notification}
+    username: ${DB_USER:notification}
+    password: ${DB_PASSWORD:}
+    # Sizing: docs/DB_TUNING.md
+    hikari:
+      maximum-pool-size: ${DB_POOL_SIZE:5}
+      minimum-idle: 2
+      connection-timeout: 5000
+      idle-timeout: 600000
+      max-lifetime: 1740000
+      # statement_timeout of every pooled connection, Flyway's included.
+      connection-init-sql: SET statement_timeout = ${DB_STATEMENT_TIMEOUT_MS:30000}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        default_schema: notification
+  flyway:
+    schemas: notification
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP:localhost:9092}
+    # Trace context travels in record headers, so one trace spans webhook to notification.
+    template:
+      observation-enabled: true
+    listener:
+      concurrency: ${KAFKA_CONCURRENCY:1}
+      observation-enabled: true
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      acks: all
+      properties:
+        enable.idempotence: true
+    consumer:
+      group-id: notification-service
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${OIDC_ISSUER:http://localhost:8180/realms/triage}
+
+triage:
+  notify:
+    slack:
+      enabled: ${SLACK_ENABLED:false}
+      # A secret: supply it through the environment only.
+      webhook-url: ${SLACK_WEBHOOK_URL:}
+      timeout: 5s
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      slack:
+        slidingWindowSize: 10
+        failureRateThreshold: 50
+        waitDurationInOpenState: 30s
+        # A rejected request says nothing about the health of Slack.
+        ignoreExceptions:
+          - com.publicissapient.triage.notification.channel.SlackRejectedException
+  retry:
+    instances:
+      slack:
+        maxAttempts: 3
+        waitDuration: 1s
+        enableExponentialBackoff: true
+        exponentialBackoffMultiplier: 2
+        # Neither a rejected request nor an open circuit can be helped by repeating the call.
+        ignoreExceptions:
+          - com.publicissapient.triage.notification.channel.SlackRejectedException
+          - io.github.resilience4j.circuitbreaker.CallNotPermittedException
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  tracing:
+    sampling:
+      probability: ${TRACE_SAMPLING:1.0}
+  otlp:
+    tracing:
+      endpoint: ${OTLP_ENDPOINT:http://localhost:4318/v1/traces}
+
+logging:
+  structured:
+    format:
+      console: ${LOG_FORMAT:ecs}

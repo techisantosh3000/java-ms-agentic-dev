@@ -1,0 +1,76 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-gateway
+  # Copies the trace id of the reactive context into the logging context, so gateway log lines carry traceId.
+  reactor:
+    context-propagation: auto
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      connect-timeout: 1s
+      timeout: 2s
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${OIDC_ISSUER:http://localhost:8180/realms/triage}
+  cloud:
+    gateway:
+      server:
+        webflux:
+          # Applied to every route: a token bucket per authenticated client, and a body size limit.
+          default-filters:
+            - name: RequestRateLimiter
+              args:
+                redis-rate-limiter.replenishRate: 50
+                redis-rate-limiter.burstCapacity: 100
+                key-resolver: "#{@principalKeyResolver}"
+            - name: RequestSize
+              args:
+                maxSize: 256KB
+          routes:
+            - id: ingestion
+              uri: ${INGESTION_URL:http://localhost:8081}
+              predicates:
+                - Path=/api/v1/webhooks/**
+              filters:
+                - name: CircuitBreaker
+                  args:
+                    name: ingestionCB
+            - id: incidents
+              uri: ${INCIDENT_URL:http://localhost:8082}
+              predicates:
+                - Path=/api/v1/incidents/**
+              filters:
+                - name: Retry
+                  args:
+                    retries: 2
+                    methods: GET
+            - id: diagnoses
+              uri: ${DIAGNOSIS_URL:http://localhost:8083}
+              predicates:
+                - Path=/api/v1/diagnoses/**,/api/v1/known-fixes/**
+            - id: remediations
+              uri: ${REMEDIATION_URL:http://localhost:8084}
+              predicates:
+                - Path=/api/v1/remediations/**,/api/v1/remediation-policy/**
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  tracing:
+    sampling:
+      probability: ${TRACE_SAMPLING:1.0}
+  otlp:
+    tracing:
+      endpoint: ${OTLP_ENDPOINT:http://localhost:4318/v1/traces}
+
+logging:
+  structured:
+    format:
+      console: ${LOG_FORMAT:ecs}

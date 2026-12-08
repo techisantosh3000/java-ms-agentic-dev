@@ -1,0 +1,6 @@
+spotless: PASS
+checkstyle: PASS
+spotbugs: PASS
+architecture: PASS
+mutation: PASS
+dependency-check: NOT RUN (use -DependencyCheck)

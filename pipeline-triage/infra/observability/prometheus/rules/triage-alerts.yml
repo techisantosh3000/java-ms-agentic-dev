@@ -1,0 +1,97 @@
+# Alerts of the triage platform. There is no Alertmanager locally: see them at http://localhost:9090/alerts.
+groups:
+  - name: triage-business
+    rules:
+      - alert: HighFailureIngestRate
+        expr: sum(rate(triage_webhooks_received_total[5m])) * 60 > 60
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          runbook_url: docs/RUNBOOKS.md#highfailureingestrate
+          summary: Pipeline failures are arriving unusually fast
+          description: "{{ $value | humanize }} webhooks per minute (threshold 60)."
+
+      - alert: DiagnosisFallbackRatioHigh
+        expr: >-
+          sum(increase(triage_diagnosis_seconds_count{source="FALLBACK"}[15m]))
+          / sum(increase(triage_diagnosis_seconds_count[15m])) > 0.30
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          runbook_url: docs/RUNBOOKS.md#diagnosisfallbackratiohigh
+          summary: Too many diagnoses end in the fallback
+          description: "{{ $value | humanizePercentage }} of the diagnoses of the last 15 minutes are FALLBACK (threshold 30%)."
+
+      - alert: LlmCircuitOpen
+        expr: resilience4j_circuitbreaker_state{name="llm",state="open"} == 1
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          runbook_url: docs/RUNBOOKS.md#llmcircuitopen
+          summary: The LLM circuit breaker is open
+          description: "{{ $labels.job }} has stopped calling the language model; unmatched failures fall back."
+
+  - name: triage-platform
+    rules:
+      - alert: KafkaConsumerLag
+        expr: max by (job) (kafka_consumer_fetch_manager_records_lag_max) > 1000
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          runbook_url: docs/RUNBOOKS.md#kafkaconsumerlag
+          summary: "{{ $labels.job }} is falling behind on Kafka"
+          description: "Maximum consumer lag is {{ $value | humanize }} records (threshold 1000)."
+
+      - alert: ServiceDown
+        expr: up == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          runbook_url: docs/RUNBOOKS.md#servicedown
+          summary: "{{ $labels.job }} is down"
+          description: "Prometheus cannot scrape {{ $labels.instance }}."
+
+      - alert: High5xxRate
+        expr: >-
+          sum by (job) (rate(http_server_requests_seconds_count{status=~"5..",uri!~"/actuator.*"}[5m]))
+          / sum by (job) (rate(http_server_requests_seconds_count{uri!~"/actuator.*"}[5m])) > 0.05
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          runbook_url: docs/RUNBOOKS.md#high5xxrate
+          summary: "{{ $labels.job }} is failing requests"
+          description: "{{ $value | humanizePercentage }} of the requests return 5xx (threshold 5%)."
+
+  - name: triage-slo
+    rules:
+      - alert: IngestionAvailabilityBurnRate
+        expr: |-
+          ((sum(rate(http_server_requests_seconds_count{job="ingestion-service",status=~"5..",uri!~"/actuator.*"}[5m])) / sum(rate(http_server_requests_seconds_count{job="ingestion-service",uri!~"/actuator.*"}[5m]))) > 14.4 * 0.005 and (sum(rate(http_server_requests_seconds_count{job="ingestion-service",status=~"5..",uri!~"/actuator.*"}[1h])) / sum(rate(http_server_requests_seconds_count{job="ingestion-service",uri!~"/actuator.*"}[1h]))) > 14.4 * 0.005)
+          or ((sum(rate(http_server_requests_seconds_count{job="ingestion-service",status=~"5..",uri!~"/actuator.*"}[30m])) / sum(rate(http_server_requests_seconds_count{job="ingestion-service",uri!~"/actuator.*"}[30m]))) > 6 * 0.005 and (sum(rate(http_server_requests_seconds_count{job="ingestion-service",status=~"5..",uri!~"/actuator.*"}[6h])) / sum(rate(http_server_requests_seconds_count{job="ingestion-service",uri!~"/actuator.*"}[6h]))) > 6 * 0.005)
+        for: 2m
+        labels:
+          severity: critical
+          slo: ingestion-availability
+        annotations:
+          runbook_url: docs/RUNBOOKS.md#ingestionavailabilityburnrate
+          summary: Ingestion is spending its availability error budget too fast
+          description: "5xx share above the burn-rate threshold of the 99.5% objective (14.4x over 5m and 1h, or 6x over 30m and 6h)."
+
+      - alert: DiagnosisLatencyBurnRate
+        expr: |-
+          ((1 - sum(rate(triage_diagnosis_seconds_bucket{le="5.0"}[5m])) / sum(rate(triage_diagnosis_seconds_count[5m]))) > 14.4 * 0.05 and (1 - sum(rate(triage_diagnosis_seconds_bucket{le="5.0"}[1h])) / sum(rate(triage_diagnosis_seconds_count[1h]))) > 14.4 * 0.05)
+          or ((1 - sum(rate(triage_diagnosis_seconds_bucket{le="5.0"}[30m])) / sum(rate(triage_diagnosis_seconds_count[30m]))) > 6 * 0.05 and (1 - sum(rate(triage_diagnosis_seconds_bucket{le="5.0"}[6h])) / sum(rate(triage_diagnosis_seconds_count[6h]))) > 6 * 0.05)
+        for: 2m
+        labels:
+          severity: critical
+          slo: diagnosis-latency
+        annotations:
+          runbook_url: docs/RUNBOOKS.md#diagnosislatencyburnrate
+          summary: Diagnosis is spending its latency error budget too fast
+          description: "Share of diagnoses slower than 5s above the burn-rate threshold of the 95% objective (14.4x over 5m and 1h, or 6x over 30m and 6h)."

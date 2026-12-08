@@ -1,0 +1,34 @@
+# Non-secret environment of the Spring Boot services. Pods read it at start: after a change run
+# kubectl -n triage rollout restart deployment (the deploy scripts always do).
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: triage-config
+data:
+  AUDIT_LOG_REQUIRED: "true"
+  AUDIT_RETENTION_DAYS: "365"
+  KAFKA_BOOTSTRAP: kafka:9092
+  REDIS_HOST: redis
+  # DB_URL is set per Deployment: database per service.
+  # Tokens carry the issuer that clients see (the ingress host); signing keys are fetched inside the cluster.
+  OIDC_ISSUER: http://auth.localhost/realms/triage
+  SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://keycloak:8180/realms/triage/protocol/openid-connect/certs
+  SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_AUDIENCES: triage-api
+  OTLP_ENDPOINT: http://jaeger:4318/v1/traces
+  TRACE_SAMPLING: "1.0"
+  MANAGEMENT_ENDPOINT_HEALTH_PROBES_ENABLED: "true"
+  LLM_PROVIDER: stub
+  SERVER_SHUTDOWN: graceful
+  SPRING_LIFECYCLE_TIMEOUT_PER_SHUTDOWN_PHASE: 25s
+  LOG_ARCHIVE_ENABLED: "true"
+  # Set AWS_ENDPOINT_URL_S3 to "" to target real AWS S3.
+  AWS_ENDPOINT_URL_S3: http://s3-emulator:4566
+  AWS_REGION: us-east-1
+  LOG_ARCHIVE_PUBLIC_ENDPOINT: http://objects.localhost
+  LOG_ARCHIVE_BUCKET: triage-failure-logs
+  ORCHESTRATOR_MODE: simulated
+  SLACK_ENABLED: "false"
+  INGESTION_URL: http://ingestion-service:8081
+  INCIDENT_URL: http://incident-service:8082
+  DIAGNOSIS_URL: http://diagnosis-service:8083
+  REMEDIATION_URL: http://remediation-service:8084

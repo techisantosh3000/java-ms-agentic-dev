@@ -1,0 +1,42 @@
+[
+  {
+    "pipelineId": "partner_feed_sync",
+    "taskId": "fetch_partner_orders",
+    "runId": "scheduled__2026-11-26T12:00:00+00:00",
+    "failedAt": "2026-11-26T12:01:03Z",
+    "attempt": 1,
+    "errorMessage": "requests.exceptions.HTTPError: 503 Server Error: Service Unavailable for url: https://api.partner.example.com/v2/orders?since=2026-11-26T11:00:00Z (request id 3f2b9c1e-8d47-4a6b-9e10-7c5d2a1b0f33)",
+    "logUrl": "https://airflow.example.com/dags/partner_feed_sync/grid?task_id=fetch_partner_orders",
+    "attributes": { "dagId": "partner_feed_sync", "expectedCategory": "TRANSIENT_INFRA" }
+  },
+  {
+    "pipelineId": "partner_feed_sync",
+    "taskId": "fetch_partner_orders",
+    "runId": "scheduled__2026-11-26T12:15:00+00:00",
+    "failedAt": "2026-11-26T12:16:09Z",
+    "attempt": 1,
+    "errorMessage": "requests.exceptions.HTTPError: 503 Server Error: Service Unavailable for url: https://api.partner.example.com/v2/orders?since=2026-11-26T11:15:00Z (request id 9a0d4e7b-1c2f-4b88-a3d5-6e9f8c7b2a14)",
+    "logUrl": "https://airflow.example.com/dags/partner_feed_sync/grid?task_id=fetch_partner_orders",
+    "attributes": { "dagId": "partner_feed_sync", "expectedCategory": "TRANSIENT_INFRA" }
+  },
+  {
+    "pipelineId": "partner_feed_sync",
+    "taskId": "fetch_partner_orders",
+    "runId": "scheduled__2026-11-26T12:15:00+00:00",
+    "failedAt": "2026-11-26T12:16:09Z",
+    "attempt": 1,
+    "errorMessage": "requests.exceptions.HTTPError: 503 Server Error: Service Unavailable for url: https://api.partner.example.com/v2/orders?since=2026-11-26T11:15:00Z (request id 9a0d4e7b-1c2f-4b88-a3d5-6e9f8c7b2a14)",
+    "logUrl": "https://airflow.example.com/dags/partner_feed_sync/grid?task_id=fetch_partner_orders",
+    "attributes": { "dagId": "partner_feed_sync", "note": "exact webhook re-delivery: dropped by the idempotency check (S2)", "expectedCategory": "TRANSIENT_INFRA" }
+  },
+  {
+    "pipelineId": "partner_feed_sync",
+    "taskId": "fetch_partner_orders",
+    "runId": "scheduled__2026-11-26T12:30:00+00:00",
+    "failedAt": "2026-11-26T12:31:02Z",
+    "attempt": 2,
+    "errorMessage": "requests.exceptions.HTTPError: 503 Server Error: Service Unavailable for url: https://api.partner.example.com/v2/orders?since=2026-11-26T11:30:00Z (request id 51c7e2a9-0b3d-4f6e-8a19-d4c2b7e0f855)",
+    "logUrl": "https://airflow.example.com/dags/partner_feed_sync/grid?task_id=fetch_partner_orders",
+    "attributes": { "dagId": "partner_feed_sync", "expectedCategory": "TRANSIENT_INFRA" }
+  }
+]

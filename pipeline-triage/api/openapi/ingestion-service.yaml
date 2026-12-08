@@ -1,0 +1,126 @@
+openapi: 3.0.3
+info:
+  title: Ingestion Service API
+  version: 1.0.0
+  description: Accepts pipeline failure webhooks from orchestrators, normalises and publishes them.
+  license: { name: Proprietary, url: https://www.publicissapient.com }
+servers:
+  - url: http://localhost:8080
+    description: Via API Gateway
+security:
+  - bearerAuth: []
+tags:
+  - name: Webhooks
+    description: Webhooks operations
+paths:
+  /api/v1/webhooks/{orchestrator}:
+    post:
+      tags: [Webhooks]
+      operationId: receiveFailureWebhook
+      summary: Receive a failure notification (role INGESTOR)
+      parameters:
+        - name: orchestrator
+          in: path
+          required: true
+          schema: { $ref: '#/components/schemas/Orchestrator' }
+        - $ref: '#/components/parameters/CorrelationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/FailureWebhook' }
+            example:
+              pipelineId: sales_daily_load
+              taskId: load_orders
+              runId: scheduled__2026-11-26T02:00:00
+              failedAt: '2026-11-26T02:14:05Z'
+              errorMessage: "AnalysisException: cannot resolve 'discount_pct' given input columns"
+              logUrl: https://airflow.example.com/log?dag_id=sales_daily_load
+      responses:
+        '202':
+          description: Accepted (also returned for duplicates; idempotent)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/WebhookAccepted' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '413':
+          description: Payload larger than 256 KB
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '429':
+          description: Rate limited
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
+  parameters:
+    CorrelationId:
+      name: X-Correlation-Id
+      in: header
+      required: false
+      schema: { type: string, format: uuid }
+  schemas:
+    Orchestrator:
+      type: string
+      enum: [airflow, adf, databricks, generic]
+    FailureWebhook:
+      type: object
+      required: [pipelineId, taskId, runId, failedAt, errorMessage]
+      properties:
+        pipelineId: { type: string, minLength: 1, maxLength: 200 }
+        taskId: { type: string, minLength: 1, maxLength: 200 }
+        runId: { type: string, minLength: 1, maxLength: 250 }
+        failedAt: { type: string, format: date-time }
+        errorMessage: { type: string, minLength: 1, maxLength: 65536 }
+        logUrl: { type: string, format: uri }
+        attempt: { type: integer, minimum: 1, default: 1 }
+        attributes:
+          type: object
+          additionalProperties: { type: string }
+          description: Orchestrator-specific extra fields
+    WebhookAccepted:
+      type: object
+      required: [eventId, fingerprint, duplicate]
+      properties:
+        eventId: { type: string, format: uuid }
+        fingerprint: { type: string, pattern: '^[a-f0-9]{64}$' }
+        duplicate: { type: boolean }
+    Problem:
+      type: object
+      description: RFC 7807 problem details
+      required: [type, title, status]
+      properties:
+        type: { type: string, format: uri }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+        instance: { type: string }
+        correlationId: { type: string }
+        errors:
+          type: array
+          items:
+            type: object
+            properties:
+              field: { type: string }
+              message: { type: string }
+  responses:
+    BadRequest:
+      description: Validation failed
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    Unauthorized:
+      description: Missing or invalid JWT
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    Forbidden:
+      description: Insufficient role
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }

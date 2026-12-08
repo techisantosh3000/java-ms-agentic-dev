@@ -1,0 +1,26 @@
+# One host for the browser: / is the frontend, /bff the backend-for-frontend. Machine clients use /api on
+# triage.localhost (ingress.yaml).
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: triage-ui
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: app.localhost
+      http:
+        paths:
+          - path: /bff
+            pathType: Prefix
+            backend:
+              service:
+                name: bff
+                port:
+                  name: http
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: frontend
+                port:
+                  name: http

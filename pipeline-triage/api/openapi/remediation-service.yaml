@@ -1,0 +1,159 @@
+openapi: 3.0.3
+info:
+  title: Remediation Service API
+  version: 1.0.0
+  description: Remediation actions, approval workflow and auto-retry policy.
+  license: { name: Proprietary, url: https://www.publicissapient.com }
+servers:
+  - url: http://localhost:8080
+    description: Via API Gateway
+security:
+  - bearerAuth: []
+tags:
+  - name: Remediations
+    description: Remediations operations
+  - name: Policy
+    description: Policy operations
+paths:
+  /api/v1/remediations:
+    get:
+      tags: [Remediations]
+      operationId: listRemediations
+      summary: List actions, e.g. the approval queue (VIEWER+)
+      parameters:
+        - { name: status, in: query, schema: { $ref: '#/components/schemas/ActionStatus' } }
+        - { name: incidentId, in: query, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Actions
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/RemediationAction' }
+        '401': { $ref: '#/components/responses/Problem' }
+  /api/v1/remediations/{id}/approve:
+    parameters:
+      - $ref: '#/components/parameters/ActionId'
+    post:
+      tags: [Remediations]
+      operationId: approveRemediation
+      summary: Approve a pending action, which then executes (ENGINEER+)
+      responses:
+        '200':
+          description: Approved
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RemediationAction' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+  /api/v1/remediations/{id}/reject:
+    parameters:
+      - $ref: '#/components/parameters/ActionId'
+    post:
+      tags: [Remediations]
+      operationId: rejectRemediation
+      summary: Reject a pending action (ENGINEER+)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reason]
+              properties:
+                reason: { type: string, minLength: 3, maxLength: 500 }
+      responses:
+        '200':
+          description: Rejected
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RemediationAction' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+  /api/v1/remediation-policy:
+    get:
+      tags: [Policy]
+      operationId: getPolicy
+      summary: Get the auto-retry policy (VIEWER+)
+      responses:
+        '200':
+          description: Policy
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Policy' }
+        '401': { $ref: '#/components/responses/Problem' }
+    put:
+      tags: [Policy]
+      operationId: updatePolicy
+      summary: Update the auto-retry policy (ADMIN)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Policy' }
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Policy' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
+  parameters:
+    ActionId:
+      name: id
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+  schemas:
+    ActionStatus:
+      type: string
+      enum: [PENDING_APPROVAL, APPROVED, REJECTED, EXECUTING, SUCCEEDED, FAILED]
+    RemediationAction:
+      type: object
+      required: [id, incidentId, actionType, status, attempt, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        incidentId: { type: string, format: uuid }
+        actionType: { type: string, enum: [AUTO_RETRY, MANUAL_FIX] }
+        status: { $ref: '#/components/schemas/ActionStatus' }
+        attempt: { type: integer, minimum: 1 }
+        suggestedFix: { type: string }
+        decidedBy: { type: string, nullable: true }
+        reason: { type: string, nullable: true }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    Policy:
+      type: object
+      required: [autoRetryCategories, minConfidence, maxAttempts]
+      properties:
+        autoRetryCategories:
+          type: array
+          items:
+            type: string
+            enum: [TRANSIENT_INFRA, UPSTREAM_DELAY, RESOURCE_EXHAUSTION]
+        minConfidence: { type: number, minimum: 0.5, maximum: 1, default: 0.8 }
+        maxAttempts: { type: integer, minimum: 1, maximum: 5, default: 3 }
+        autoRetryEnabled: { type: boolean, default: true }
+    Problem:
+      type: object
+      required: [type, title, status]
+      properties:
+        type: { type: string, format: uri }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+        correlationId: { type: string }
+  responses:
+    Problem:
+      description: Error (RFC 7807)
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }

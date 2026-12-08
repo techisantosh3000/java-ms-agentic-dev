@@ -1,0 +1,8 @@
+Goal: add the missing browser -> BFF -> services path (Verdict BFF Integration scored 0). Edit existing files in place; create only if missing. Keep it small and working.
+
+1. `frontend/` React + TypeScript (Vite). Pages: Incidents list, Incident detail (diagnosis, remediation, approve/reject for ENGINEER), Ingest failure form (ENGINEER). Login via Keycloak OIDC authorization code + PKCE (client `triage-ui`, public). No secrets in code; config via `VITE_*` env.
+2. `bff/` Spring Boot service (Java 21) as backend-for-frontend: validates the user JWT, calls the gateway with the same token (token relay), aggregates incident + diagnosis + remediation into ONE view model endpoint `GET /bff/incidents/{id}/view`, plus `GET /bff/incidents` list. Handles errors uniformly (problem+json), per-call timeouts and a circuit breaker, CORS only for the frontend origin. Audit log with the common AuditLogger.
+3. Containerise: `frontend/Dockerfile` (build then nginx), `bff/Dockerfile`; add both to docker-compose.yml and k8s manifests (+ ingress paths), add to Prometheus jobs and image checks. Realm: `triage-ui` redirect URIs and webOrigins for the frontend.
+4. Tests: BFF unit + MockMvc/WireMock integration (aggregation, 401, downstream failure -> degraded response); frontend Vitest for list render and role-based button visibility; one smoke check in `scripts/smoke_test.py` for `GET /bff/incidents`.
+5. Update README diagram (browser -> frontend -> BFF -> gateway -> services), `docs/03-c4-architecture.md`, `api/openapi` (bff spec), `docs/ENDPOINTS.md` via `python scripts/gen_endpoints.py`.
+Verify: `mvn -B -ntp verify`, `npm ci && npm test && npm run build`, compose up, smoke test passes. No git push.

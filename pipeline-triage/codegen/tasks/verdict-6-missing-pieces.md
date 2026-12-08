@@ -1,0 +1,37 @@
+Goal: close the remaining Verdict gaps WITHOUT re-running M4/M5/M6 or starting Docker/k3s. Only docs, diagrams, config hygiene and static checks. Edit in place; create only if missing. Never read or print `.env`. No git push. Run only static checks named per part.
+
+PART 1 - C4 DIAGRAMS FOR EVERY SERVICE (C1..C5; the review wants diagrams that match what is deployed; nothing built may be missing)
+Services: ingestion, incident, diagnosis, remediation, notification, api-gateway, bff, frontend (+ common modules as a shared kernel, if present).
+1. Write `scripts/gen_c4.py` (create if missing) that READS the repo (root pom modules, each service's `src/main/java` packages, @RestController/@KafkaListener/@Service/@Repository/@Entity classes, application config, docker-compose.yml, k8s/base/*.yaml, infra/terraform/aws modules) and WRITES Mermaid into `docs/c4/`:
+   - `C1-context.md`: users (viewer/engineer/admin), orchestrators (machine), Keycloak, notification channels, the system.
+   - `C2-containers.md`: every container (8 services, Postgres, Kafka, Redis, Keycloak, MinIO, Prometheus, Grafana, Jaeger) with protocols and topics on arrows.
+   - `C3-<service>.md` per service: components (controllers, listeners, services, repositories, clients, producers) from the real classes and their dependencies.
+   - `C4-<service>.md` per service: code level (key classes/interfaces, aggregates, events, ports/adapters) as Mermaid classDiagram, limited to the 10-15 most important types.
+   - `C5-deployment.md`: compose view, k3s view (namespace, Deployments, Services, Ingress, HPA, NetworkPolicy, probes) and AWS overlay view (RDS, ElastiCache, S3, Secrets Manager via ExternalSecrets), each box labelled with the manifest/module file path.
+2. Output must be deterministic and committed. Add `docs/c4/README.md` index and link it from README and docs/03-c4-architecture.md (replace stale diagrams there or mark superseded).
+3. `scripts/check_docs.py` (extend): FAIL if any service in the root pom/compose/k8s is missing from C2, C3, C4 or C5, or a diagram names a service/store that does not exist in the code or manifests, or `gen_c4.py` output differs from committed files. Seed/scaffold modules are excluded explicitly via a list in the script with a comment.
+Check: `python scripts/gen_c4.py && python scripts/check_docs.py`; `python scripts/extract_mermaid.py` (render check if available).
+
+PART 2 - DOMAIN DESIGN AND PLANNING (4.0 -> 5)
+1. `docs/02-domain-model.md`: add a context map table with relationships (anti-corruption layer, open host service, conformist, shared kernel, customer/supplier) between every pair of contexts; for each, name the class/package in code that implements it (e.g. ACL translators for orchestrator payloads, published language = AsyncAPI). Fix the code or the doc where they disagree.
+2. `docs/01-problem-statement.md`: measurable outcomes + in/out of scope (local demonstration vs cloud) in one place + traceability table outcome -> epic -> story -> service -> test.
+3. `docs/SOLUTION.md` (one document): latency, availability, recovery (RPO/RTO) and throughput targets, each linked to the design choice and the file/test that supports it; per-service low-level design index (service -> C3/C4 file, package map, API spec, topics, tables); superseded decisions table (what changed, why, replaced by).
+
+PART 3 - DELIVERY PIPELINE (scored 2.0, down from 3.3) AND CONTAINERIZATION (2.5, down from 3.5)
+Review the files first, fix what is missing, report each item as present/fixed.
+1. CI `.github/workflows/ci.yml`: separate jobs with `needs`: build+unit, integration, frontend build+test, bff, contract check, security (CodeQL, dependency-check/Trivy fs, gitleaks), docker build of ALL services (matrix incl. bff and frontend) with cache, image scan (Trivy, fail HIGH/CRITICAL), docs check (`check_docs.py`), terraform fmt/validate + tflint/checkov, kustomize/kubeconform manifest validation, artifacts (test + coverage reports), concurrency group, least-privilege `permissions:`, pinned action versions, path filters. Deploy job (manual, environment-gated) that applies k8s overlay to the local cluster runner OR documents it; rollback step. NO secret literals.
+2. Dockerfiles for every service incl. `bff/` and `frontend/`: multi-stage, pinned base tags (no latest), non-root USER with numeric uid, `HEALTHCHECK` or documented probe, `.dockerignore`, no secrets in layers/ARGs, JRE-only runtime image, `JAVA_TOOL_OPTIONS` container-aware memory, labels (OCI), read-only root fs compatible, exposed port documented. Compose: `restart`, `healthcheck`, resource limits, `read_only`/`cap_drop: [ALL]`/`no-new-privileges` where possible. K8s: `securityContext` (runAsNonRoot, readOnlyRootFilesystem, drop ALL, seccomp RuntimeDefault), requests/limits, probes, PDB, HPA, NetworkPolicy for bff and frontend too.
+3. Add `docs/CI_CD.md`: pipeline diagram (Mermaid), job table, promotion path dev -> local k3s -> AWS overlay, rollback, and what runs where.
+Check: `kubectl apply --dry-run=client -f k8s/base` (or `kubeconform`), `docker compose config -q`, `hadolint` if installed, YAML lint, `python scripts/check_docs.py`. Do NOT build images or start containers.
+
+PART 4 - CROSS CUTTING (3.0), OBSERVABILITY (3.0), DESIGN DOCS / TEST DESIGN (3.5)
+1. `docs/CROSS_CUTTING.md`: table concern -> mechanism -> file for config, logging (JSON/ECS with correlationId/traceId/tenantId), error model (problem+json), validation, security, audit, resilience (retry, circuit breaker, timeouts, DLT), idempotency, caching, tenancy, i18n/time handling; fix any service that deviates and list it.
+2. `docs/OBSERVABILITY.md`: SLIs/SLOs per service, each Prometheus alert -> runbook anchor in docs/RUNBOOKS.md (add `runbook_url` annotation), dashboard list, and ONE traced failure walkthrough: webhook -> ingestion -> incident -> diagnosis -> remediation -> notification showing the log line (shape), metric and trace span at each hop with the same correlation id. Use sample output copied from existing evidence logs under `logs/` (do not re-run anything).
+3. `docs/TEST_MATRIX.md`: highest-risk flows -> exact suites (class names, feature files) -> level (unit/integration/BDD/security/tenant) -> command to run; plus test strategy (pyramid, data builders, fakes vs Testcontainers) and coverage floor.
+4. `docs/design/<service>.md` per service (low-level design: responsibilities, API, events consumed/produced, tables, failure modes, config keys) - short, generated where possible from the same script.
+
+PART 5 - CLOUD AND SLINGSHOT PROVENANCE (honest framing)
+1. README top box and docs/CLOUD_NATIVE.md: "CURRENT (demonstrated): local k3s + Docker Compose. FUTURE (designed, validated, not applied): AWS managed services via infra/terraform/aws." Remove any sentence that claims AWS is running. Table current vs future per dependency.
+2. `docs/TOOLCHAIN.md`: state plainly which tools were used directly (Claude Code, Antigravity advisor, Bodhi workflow builder) and which were emulated locally (Backlog.ai board -> `backlog/BOARD.md` generated from `backlog/jira-import.csv`; Jira unreachable), plus prompt set -> artifact map.
+
+FINISH: update docs/VERDICT-FIXES.md (round 3: finding -> fix -> file), print Part -> done/not done with the files changed. Final static checks only: `python scripts/check_docs.py`, `python scripts/package_submission.py --dry-run`, `python -m pytest -q codegen/tests` (no Docker).

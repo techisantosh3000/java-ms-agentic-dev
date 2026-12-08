@@ -1,0 +1,86 @@
+# BFF session lifecycle
+
+The browser never holds an OAuth2 token. The BFF is a confidential client; tokens live in its server-side session
+(Spring Session, Redis; in memory when `BFF_SESSION_STORE=memory`). The client secret comes from the variable
+`TRIAGE_BFF_CLIENT_SECRET`.
+
+| The browser holds | Attributes | Content |
+|---|---|---|
+| `TRIAGE_SESSION` cookie | HttpOnly, SameSite=Lax, Secure (`BFF_COOKIE_SECURE`) | session id only |
+| `XSRF-TOKEN` cookie | readable by the app, SameSite=Lax, Secure | CSRF value, echoed in `X-XSRF-TOKEN` |
+
+## Login
+1. An API call without a session gets 401 (problem+json); the app navigates to `/bff/oauth2/authorization/triage-bff`.
+2. The BFF redirects to Keycloak: authorization code flow with PKCE, `state` and `nonce` kept in the session.
+3. Keycloak redirects to `/bff/login/oauth2/code/triage-bff`. The BFF exchanges the code over the back channel,
+   validates the ID token, stores the tokens in the session and changes the session id.
+4. The browser is redirected to `BFF_PUBLIC_URL`.
+
+## Token relay
+`GatewayClient` has no token of its own. For each call `SessionAccessToken` asks the
+`OAuth2AuthorizedClientManager` for the access token of the signed-in user's session, and the client sends it as
+`Authorization: Bearer` to the gateway. A bearer header sent by a browser is not accepted as a way in.
+
+## Renewal
+- An access token that has expired (or expires within 60 s) is renewed with the refresh token, server side, by the same
+  manager; the new tokens replace the old ones in the session. The browser sees nothing.
+- If Keycloak refuses the refresh (session ended or revoked), the BFF invalidates its session and answers 401.
+- The BFF session ends after `BFF_SESSION_TIMEOUT` (default 30 minutes) without requests.
+
+## A session that has ended
+Whether it was logged out, expired or could not be renewed, the next API call is answered **401** (problem+json), the
+response expires the `TRIAGE_SESSION` cookie, and nothing reaches the gateway. Refused calls are not saved for replay,
+so a 401 opens no new session. The frontend then drops what it holds (the application is unmounted) and goes to
+`/bff/oauth2/authorization/triage-bff` (`frontend/src/SessionGate.tsx`). Signing in again works.
+
+## Logout
+`POST /bff/logout` with the CSRF header: the BFF ends the Keycloak session over the back channel, invalidates its own
+session (removing the tokens), deletes the session cookie and answers 204. If Keycloak cannot be reached, the local
+session still ends and the Keycloak session expires by itself.
+
+## Reviewer steps: browser flow
+Instructions for a person with a started stack; no recorded browser session is part of this repository. UI:
+`http://localhost:8087` (Compose) or `http://app.localhost` (k3s). Accounts and where their password lives:
+[reviewer path](../README.md#reviewer-path).
+
+| # | Do | Expect | Automated test of the same property |
+|---|---|---|---|
+| 1 Login | open the UI in a private window and sign in as `viewer` | redirect to Keycloak, then back to the incident list | `BffTokenRelayE2ETest` (code flow with PKCE) |
+| 2 Cookie | DevTools, **Application > Cookies**, the UI origin | `TRIAGE_SESSION` with **HttpOnly** ticked and SameSite `Lax`; it is the only session cookie. `XSRF-TOKEN` is readable by design and gives no access alone. On `localhost`, Keycloak's cookies (path `/realms/triage/`) can show too, because ports share cookies | `BffSecurityTest`, `BffTokenRelayE2ETest` |
+| 3 No token | Console: `document.cookie`, `Object.keys(localStorage)`, `Object.keys(sessionStorage)`; Network: search responses for `eyJ` | no `TRIAGE_SESSION` in `document.cookie`, both storages empty, no token, no `Authorization` request header | `BffSecurityTest.noResponseBodyHeaderOrCookieCarriesAToken` |
+| 4 Logout | note the `TRIAGE_SESSION` value, select **Sign out** | `POST /bff/logout` answers 204 and expires the cookie | `SessionEndTest.aLoggedOutSessionIsRefusedAndASecondLoginWorks` |
+| 5 Replay | put the noted value back (**Application > Cookies**) and open `/bff/incidents` | 401, the cookie is expired again | `SessionEndTest.aLoggedOutSessionIsRefusedAndASecondLoginWorks` |
+| 6 Expiry (idle) | sign in again, then start the BFF with a short `BFF_SESSION_TIMEOUT`, or delete the session in Redis, and select an incident | 401, cookie expired, the screen shows that the session ended and the sign-in starts | `SessionEndTest.anIdleSessionThatExpiredIsRefusedAndASecondLoginWorks`, `SessionGate.test.tsx` |
+| 7 Expiry (identity provider) | end the user's session in the Keycloak admin console, wait for the access token to expire, then select an incident | 401 and cookie expired | `SessionEndTest.aSessionWhoseTokensCannotBeRenewedIsEndedWith401` |
+| 8 New login | sign in again | works, with a new `TRIAGE_SESSION` value | all three `SessionEndTest` cases |
+
+Run the tests: `mvn -B -ntp -q -pl bff -am test`; in `frontend`, `npm ci` then `npm test`.
+
+## Routes (generated by `scripts/gen_docs.py`)
+Label: **LOCAL PROOF** for the relay and session behaviour (test below); the table is derived from `frontend/src/api.ts`,
+the BFF controllers, `api-gateway/src/main/resources/application.yml` and the service controllers.
+
+<!-- gen:routes -->
+| frontend call (`frontend/src/api.ts`) | BFF endpoint | gateway route | gateway path | downstream endpoint |
+|---|---|---|---|---|
+| `loadSession` | `GET /bff/session`<br>`bff/src/main/java/com/publicissapient/triage/bff/web/SessionController.java` | none (answered by the BFF) | none | none |
+| `signOut` | `POST /bff/logout` | none (identity provider back channel) | none: `bff/src/main/java/com/publicissapient/triage/bff/config/BffSecurityConfig.java` | none |
+| `incidents` | `GET /bff/incidents`<br>`bff/src/main/java/com/publicissapient/triage/bff/web/BffController.java` | `incidents` | `GET /api/v1/incidents` | incident-service: `incident-service/src/main/java/com/publicissapient/triage/incident/web/IncidentController.java` |
+| `view` | `GET /bff/incidents/{}/view`<br>`bff/src/main/java/com/publicissapient/triage/bff/web/BffController.java` | `incidents` | `GET /api/v1/incidents/{id}` | incident-service: `incident-service/src/main/java/com/publicissapient/triage/incident/web/IncidentController.java` |
+| `view` | `GET /bff/incidents/{}/view`<br>`bff/src/main/java/com/publicissapient/triage/bff/web/BffController.java` | `diagnoses` | `GET /api/v1/diagnoses/{id}` | diagnosis-service: `diagnosis-service/src/main/java/com/publicissapient/triage/diagnosis/web/DiagnosisController.java` |
+| `view` | `GET /bff/incidents/{}/view`<br>`bff/src/main/java/com/publicissapient/triage/bff/web/BffController.java` | `remediations` | `GET /api/v1/remediations` | remediation-service: `remediation-service/src/main/java/com/publicissapient/triage/remediation/web/RemediationController.java` |
+| `approve` | `POST /bff/remediations/{}/approve`<br>`bff/src/main/java/com/publicissapient/triage/bff/web/BffController.java` | `remediations` | `POST /api/v1/remediations/{id}/approve` | remediation-service: `remediation-service/src/main/java/com/publicissapient/triage/remediation/web/RemediationController.java` |
+| `reject` | `POST /bff/remediations/{}/reject`<br>`bff/src/main/java/com/publicissapient/triage/bff/web/BffController.java` | `remediations` | `POST /api/v1/remediations/{id}/reject` | remediation-service: `remediation-service/src/main/java/com/publicissapient/triage/remediation/web/RemediationController.java` |
+| `ingest` | `POST /bff/failures/{}`<br>`bff/src/main/java/com/publicissapient/triage/bff/web/BffController.java` | `ingestion` | `POST /api/v1/webhooks/{orchestrator}` | ingestion-service: `ingestion-service/src/main/java/com/publicissapient/triage/ingestion/web/WebhookController.java` |
+<!-- /gen:routes -->
+
+## Proof
+`bff/src/test/java/com/publicissapient/triage/bff/BffTokenRelayE2ETest.java` runs login, relay, renewal and logout
+over HTTP against a WireMock OIDC provider and gateway, and checks that no response to the browser (body, headers,
+cookies) contains a JWT-shaped string.
+It also asserts that a call without a session is answered 401 and never reaches the gateway stub.
+`bff/src/test/java/com/publicissapient/triage/bff/SessionEndTest.java` is the negative path: logged out, idle-expired
+and not renewable sessions. `frontend/src/SessionGate.test.tsx` covers the browser side of a 401.
+Token source: `bff/src/main/java/com/publicissapient/triage/bff/client/SessionAccessToken.java` is the only provider that
+`bff/src/main/java/com/publicissapient/triage/bff/client/GatewayClient.java` uses; there is no static, default or
+fallback token (`scripts/test_secret_hygiene.py`).

@@ -1,0 +1,279 @@
+﻿[INFO] Scanning for projects...
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Build Order:
+[INFO] 
+[INFO] Pipeline Failure Triage Platform                                   [pom]
+[INFO] Triage Common                                                      [jar]
+[INFO] Ingestion Service                                                  [jar]
+[INFO] Incident Service                                                   [jar]
+[INFO] Diagnosis Service                                                  [jar]
+[INFO] Remediation Service                                                [jar]
+[INFO] Notification Service                                               [jar]
+[INFO] API Gateway                                                        [jar]
+[INFO] Backend for Frontend                                               [jar]
+[INFO] 
+[INFO] --------------< com.publicissapient.triage:triage-parent >--------------
+[INFO] Building Pipeline Failure Triage Platform 1.0.0-SNAPSHOT           [1/9]
+[INFO]   from pom.xml
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.12:prepare-agent (prepare-agent) @ triage-parent ---
+[INFO] argLine set to -javaagent:C:\\Users\\sansunda2\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.12\\org.jacoco.agent-0.8.12-runtime.jar=destfile=C:\\python\\ai_solutions\\java_ms_with_sl\\pipeline-triage\\target\\jacoco.exec
+[INFO] 
+[INFO] --- build-helper-maven-plugin:3.6.0:add-test-source (arch-rules) @ triage-parent ---
+[INFO] Test Source directory: C:\python\ai_solutions\java_ms_with_sl\pipeline-triage\arch-rules\src\test\java added.
+[INFO] 
+[INFO] --- maven-checkstyle-plugin:3.6.0:check (default-cli) @ triage-parent ---
+[INFO] Starting audit...
+Audit done.
+[INFO] You have 0 Checkstyle violations.
+[INFO] 
+[INFO] --------------< com.publicissapient.triage:triage-common >--------------
+[INFO] Building Triage Common 1.0.0-SNAPSHOT                              [2/9]
+[INFO]   from triage-common\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.12:prepare-agent (prepare-agent) @ triage-common ---
+[INFO] argLine set to -javaagent:C:\\Users\\sansunda2\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.12\\org.jacoco.agent-0.8.12-runtime.jar=destfile=C:\\python\\ai_solutions\\java_ms_with_sl\\pipeline-triage\\triage-common\\target\\jacoco.exec
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:resources (default-resources) @ triage-common ---
+[INFO] skip non existing resourceDirectory C:\python\ai_solutions\java_ms_with_sl\pipeline-triage\triage-common\src\main\resources
+[INFO] skip non existing resourceDirectory C:\python\ai_solutions\java_ms_with_sl\pipeline-triage\triage-common\src\main\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.14.0:compile (default-compile) @ triage-common ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- build-helper-maven-plugin:3.6.0:add-test-source (arch-rules) @ triage-common ---
+[INFO] Test Source directory: C:\python\ai_solutions\java_ms_with_sl\pipeline-triage\arch-rules\src\test\java added.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:testResources (default-testResources) @ triage-common ---
+[INFO] skip non existing resourceDirectory C:\python\ai_solutions\java_ms_with_sl\pipeline-triage\triage-common\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.14.0:testCompile (default-testCompile) @ triage-common ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-checkstyle-plugin:3.6.0:check (default-cli) @ triage-common ---
+[INFO] Starting audit...
+Audit done.
+[INFO] You have 0 Checkstyle violations.
+[INFO] 
+[INFO] ------------< com.publicissapient.triage:ingestion-service >------------
+[INFO] Building Ingestion Service 1.0.0-SNAPSHOT                          [3/9]
+[INFO]   from ingestion-service\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.12:prepare-agent (prepare-agent) @ ingestion-service ---
+[INFO] argLine set to -javaagent:C:\\Users\\sansunda2\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.12\\org.jacoco.agent-0.8.12-runtime.jar=destfile=C:\\python\\ai_solutions\\java_ms_with_sl\\pipeline-triage\\ingestion-service\\target\\jacoco.exec
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:resources (default-resources) @ ingestion-service ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] Copying 0 resource from src\main\resources to target\classes
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.14.0:compile (default-compile) @ ingestion-service ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- build-helper-maven-plugin:3.6.0:add-test-source (arch-rules) @ ingestion-service ---
+[INFO] Test Source directory: C:\python\ai_solutions\java_ms_with_sl\pipeline-triage\arch-rules\src\test\java added.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:testResources (default-testResources) @ ingestion-service ---
+[INFO] Copying 1 resource from src\test\resources to target\test-classes
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.14.0:testCompile (default-testCompile) @ ingestion-service ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-checkstyle-plugin:3.6.0:check (default-cli) @ ingestion-service ---
+[INFO] Starting audit...
+Audit done.
+[INFO] You have 0 Checkstyle violations.
+[INFO] 
+[INFO] ------------< com.publicissapient.triage:incident-service >-------------
+[INFO] Building Incident Service 1.0.0-SNAPSHOT                           [4/9]
+[INFO]   from incident-service\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.12:prepare-agent (prepare-agent) @ incident-service ---
+[INFO] argLine set to -javaagent:C:\\Users\\sansunda2\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.12\\org.jacoco.agent-0.8.12-runtime.jar=destfile=C:\\python\\ai_solutions\\java_ms_with_sl\\pipeline-triage\\incident-service\\target\\jacoco.exec
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:resources (default-resources) @ incident-service ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] Copying 2 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.14.0:compile (default-compile) @ incident-service ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- build-helper-maven-plugin:3.6.0:add-test-source (arch-rules) @ incident-service ---
+[INFO] Test Source directory: C:\python\ai_solutions\java_ms_with_sl\pipeline-triage\arch-rules\src\test\java added.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:testResources (default-testResources) @ incident-service ---
+[INFO] Copying 3 resources from src\test\resources to target\test-classes
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.14.0:testCompile (default-testCompile) @ incident-service ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-checkstyle-plugin:3.6.0:check (default-cli) @ incident-service ---
+[INFO] Starting audit...
+Audit done.
+[INFO] You have 0 Checkstyle violations.
+[INFO] 
+[INFO] ------------< com.publicissapient.triage:diagnosis-service >------------
+[INFO] Building Diagnosis Service 1.0.0-SNAPSHOT                          [5/9]
+[INFO]   from diagnosis-service\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.12:prepare-agent (prepare-agent) @ diagnosis-service ---
+[INFO] argLine set to -javaagent:C:\\Users\\sansunda2\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.12\\org.jacoco.agent-0.8.12-runtime.jar=destfile=C:\\python\\ai_solutions\\java_ms_with_sl\\pipeline-triage\\diagnosis-service\\target\\jacoco.exec
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:resources (default-resources) @ diagnosis-service ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] Copying 2 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.14.0:compile (default-compile) @ diagnosis-service ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- build-helper-maven-plugin:3.6.0:add-test-source (arch-rules) @ diagnosis-service ---
+[INFO] Test Source directory: C:\python\ai_solutions\java_ms_with_sl\pipeline-triage\arch-rules\src\test\java added.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:testResources (default-testResources) @ diagnosis-service ---
+[INFO] Copying 3 resources from src\test\resources to target\test-classes
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.14.0:testCompile (default-testCompile) @ diagnosis-service ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-checkstyle-plugin:3.6.0:check (default-cli) @ diagnosis-service ---
+[INFO] Starting audit...
+Audit done.
+[INFO] You have 0 Checkstyle violations.
+[INFO] 
+[INFO] -----------< com.publicissapient.triage:remediation-service >-----------
+[INFO] Building Remediation Service 1.0.0-SNAPSHOT                        [6/9]
+[INFO]   from remediation-service\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.12:prepare-agent (prepare-agent) @ remediation-service ---
+[INFO] argLine set to -javaagent:C:\\Users\\sansunda2\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.12\\org.jacoco.agent-0.8.12-runtime.jar=destfile=C:\\python\\ai_solutions\\java_ms_with_sl\\pipeline-triage\\remediation-service\\target\\jacoco.exec
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:resources (default-resources) @ remediation-service ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] Copying 2 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.14.0:compile (default-compile) @ remediation-service ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- build-helper-maven-plugin:3.6.0:add-test-source (arch-rules) @ remediation-service ---
+[INFO] Test Source directory: C:\python\ai_solutions\java_ms_with_sl\pipeline-triage\arch-rules\src\test\java added.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:testResources (default-testResources) @ remediation-service ---
+[INFO] Copying 3 resources from src\test\resources to target\test-classes
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.14.0:testCompile (default-testCompile) @ remediation-service ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-checkstyle-plugin:3.6.0:check (default-cli) @ remediation-service ---
+[INFO] Starting audit...
+Audit done.
+[INFO] You have 0 Checkstyle violations.
+[INFO] 
+[INFO] ----------< com.publicissapient.triage:notification-service >-----------
+[INFO] Building Notification Service 1.0.0-SNAPSHOT                       [7/9]
+[INFO]   from notification-service\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.12:prepare-agent (prepare-agent) @ notification-service ---
+[INFO] argLine set to -javaagent:C:\\Users\\sansunda2\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.12\\org.jacoco.agent-0.8.12-runtime.jar=destfile=C:\\python\\ai_solutions\\java_ms_with_sl\\pipeline-triage\\notification-service\\target\\jacoco.exec
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:resources (default-resources) @ notification-service ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] Copying 2 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.14.0:compile (default-compile) @ notification-service ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- build-helper-maven-plugin:3.6.0:add-test-source (arch-rules) @ notification-service ---
+[INFO] Test Source directory: C:\python\ai_solutions\java_ms_with_sl\pipeline-triage\arch-rules\src\test\java added.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:testResources (default-testResources) @ notification-service ---
+[INFO] Copying 2 resources from src\test\resources to target\test-classes
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.14.0:testCompile (default-testCompile) @ notification-service ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-checkstyle-plugin:3.6.0:check (default-cli) @ notification-service ---
+[INFO] Starting audit...
+Audit done.
+[INFO] You have 0 Checkstyle violations.
+[INFO] 
+[INFO] ---------------< com.publicissapient.triage:api-gateway >---------------
+[INFO] Building API Gateway 1.0.0-SNAPSHOT                                [8/9]
+[INFO]   from api-gateway\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.12:prepare-agent (prepare-agent) @ api-gateway ---
+[INFO] argLine set to -javaagent:C:\\Users\\sansunda2\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.12\\org.jacoco.agent-0.8.12-runtime.jar=destfile=C:\\python\\ai_solutions\\java_ms_with_sl\\pipeline-triage\\api-gateway\\target\\jacoco.exec
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:resources (default-resources) @ api-gateway ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] Copying 0 resource from src\main\resources to target\classes
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.14.0:compile (default-compile) @ api-gateway ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- build-helper-maven-plugin:3.6.0:add-test-source (arch-rules) @ api-gateway ---
+[INFO] Test Source directory: C:\python\ai_solutions\java_ms_with_sl\pipeline-triage\arch-rules\src\test\java added.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:testResources (default-testResources) @ api-gateway ---
+[INFO] Copying 1 resource from src\test\resources to target\test-classes
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.14.0:testCompile (default-testCompile) @ api-gateway ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-checkstyle-plugin:3.6.0:check (default-cli) @ api-gateway ---
+[INFO] Starting audit...
+Audit done.
+[INFO] You have 0 Checkstyle violations.
+[INFO] 
+[INFO] -------------------< com.publicissapient.triage:bff >-------------------
+[INFO] Building Backend for Frontend 1.0.0-SNAPSHOT                       [9/9]
+[INFO]   from bff\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.12:prepare-agent (prepare-agent) @ bff ---
+[INFO] argLine set to -javaagent:C:\\Users\\sansunda2\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.12\\org.jacoco.agent-0.8.12-runtime.jar=destfile=C:\\python\\ai_solutions\\java_ms_with_sl\\pipeline-triage\\bff\\target\\jacoco.exec
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:resources (default-resources) @ bff ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] Copying 0 resource from src\main\resources to target\classes
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.14.0:compile (default-compile) @ bff ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- build-helper-maven-plugin:3.6.0:add-test-source (arch-rules) @ bff ---
+[INFO] Test Source directory: C:\python\ai_solutions\java_ms_with_sl\pipeline-triage\arch-rules\src\test\java added.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:testResources (default-testResources) @ bff ---
+[INFO] Copying 1 resource from src\test\resources to target\test-classes
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.14.0:testCompile (default-testCompile) @ bff ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-checkstyle-plugin:3.6.0:check (default-cli) @ bff ---
+[INFO] Starting audit...
+Audit done.
+[INFO] You have 0 Checkstyle violations.
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Summary for Pipeline Failure Triage Platform 1.0.0-SNAPSHOT:
+[INFO] 
+[INFO] Pipeline Failure Triage Platform ................... SUCCESS [  2.422 s]
+[INFO] Triage Common ...................................... SUCCESS [  1.444 s]
+[INFO] Ingestion Service .................................. SUCCESS [  1.365 s]
+[INFO] Incident Service ................................... SUCCESS [  0.648 s]
+[INFO] Diagnosis Service .................................. SUCCESS [  0.635 s]
+[INFO] Remediation Service ................................ SUCCESS [  0.880 s]
+[INFO] Notification Service ............................... SUCCESS [  0.542 s]
+[INFO] API Gateway ........................................ SUCCESS [  0.629 s]
+[INFO] Backend for Frontend ............................... SUCCESS [  0.409 s]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  9.783 s
+[INFO] Finished at: 2026-12-04T00:55:08+05:30
+[INFO] ------------------------------------------------------------------------

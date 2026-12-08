@@ -1,0 +1,118 @@
+server:
+  port: 8083
+
+spring:
+  config:
+    # Secrets are files; each file name is the property key (config/secrets.manifest.yaml).
+    import: optional:configtree:/run/secrets/
+  application:
+    name: diagnosis-service
+  mvc:
+    problemdetails:
+      enabled: true
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/diagnosis}
+    username: ${DB_USER:diagnosis}
+    password: ${DB_PASSWORD:}
+    # Sizing: docs/DB_TUNING.md
+    hikari:
+      maximum-pool-size: ${DB_POOL_SIZE:8}
+      minimum-idle: 2
+      connection-timeout: 5000
+      idle-timeout: 600000
+      max-lifetime: 1740000
+      # statement_timeout of every pooled connection, Flyway's included.
+      connection-init-sql: SET statement_timeout = ${DB_STATEMENT_TIMEOUT_MS:30000}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        default_schema: diagnosis
+  flyway:
+    schemas: diagnosis
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      # Short timeouts so that an unreachable cache falls back to the database quickly.
+      connect-timeout: 2s
+      timeout: 2s
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP:localhost:9092}
+    # Trace context travels in record headers, so one trace spans webhook to notification.
+    template:
+      observation-enabled: true
+    listener:
+      concurrency: ${KAFKA_CONCURRENCY:1}
+      observation-enabled: true
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      acks: all
+      properties:
+        enable.idempotence: true
+    consumer:
+      group-id: diagnosis-service
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${OIDC_ISSUER:http://localhost:8180/realms/triage}
+
+triage:
+  llm:
+    provider: ${LLM_PROVIDER:stub}
+    model: ${LLM_MODEL:qwen3-coder:30b}
+    base-url: ${LLM_BASE_URL:http://localhost:11434}
+  # S3-compatible object store for failure log attachments (docs/CLOUD_NATIVE.md).
+  log-archive:
+    enabled: ${LOG_ARCHIVE_ENABLED:false}
+    endpoint: ${AWS_ENDPOINT_URL_S3:}
+    public-endpoint: ${LOG_ARCHIVE_PUBLIC_ENDPOINT:}
+    bucket: ${LOG_ARCHIVE_BUCKET:triage-failure-logs}
+    region: ${AWS_REGION:us-east-1}
+    access-key: ${LOG_ARCHIVE_ACCESS_KEY:}
+    secret-key: ${LOG_ARCHIVE_SECRET_KEY:}
+    url-ttl: ${LOG_ARCHIVE_URL_TTL:5m}
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      logArchive:
+        slidingWindowSize: 10
+        minimumNumberOfCalls: 5
+        failureRateThreshold: 50
+        waitDurationInOpenState: 30s
+      llm:
+        slidingWindowSize: 10
+        failureRateThreshold: 50
+        waitDurationInOpenState: 30s
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  metrics:
+    distribution:
+      # Histogram buckets for latency percentiles (the dashboard's LLM p95).
+      percentiles-histogram:
+        "[triage.diagnosis]": true
+      # Exact bucket of the latency objective (alert DiagnosisLatencyBurnRate).
+      slo:
+        "[triage.diagnosis]": 5s
+  tracing:
+    sampling:
+      probability: ${TRACE_SAMPLING:1.0}
+  otlp:
+    tracing:
+      endpoint: ${OTLP_ENDPOINT:http://localhost:4318/v1/traces}
+
+logging:
+  structured:
+    format:
+      console: ${LOG_FORMAT:ecs}

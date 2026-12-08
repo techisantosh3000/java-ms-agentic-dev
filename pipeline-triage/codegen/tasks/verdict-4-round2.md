@@ -1,0 +1,43 @@
+Goal: fix everything in the Verdict round-2 review in ONE run. Edit existing files in place; create only if missing. Never read or print `.env`. No git push. Work in this order and commit nothing. After each part run the quick check named in it; at the end run `mvn -B -ntp verify`.
+
+POSITIONING (README top section, docs/01-problem-statement.md, docs/CLOUD_NATIVE.md, docs/03-c4-architecture.md): "Cloud-native workload on Kubernetes. Local demonstrator on k3s (Rancher Desktop). `infra/terraform/aws/` provisions the managed AWS equivalents of the in-cluster stand-ins; they are validated (`terraform validate`, `plan`) but never applied from this project (no AWS account is used)." Include the mapping table: in-cluster stand-in -> managed service -> config keys that change. State plainly what is not done.
+
+PART A - SECRETS (blocker, do first)
+Remove every hard-coded credential or secret-looking literal from: `.github/workflows/ci.yml`, `diagnosis-service/**/archive/SigV4Signer.java` (keys from constructor/config, tests use values built at runtime like "AK"+"IA"+..., no literal key-shaped strings), `scripts/smoke_test.py` (read TRIAGE_DEV_PASSWORD / TRIAGE_ORCHESTRATOR_SECRET from env or .env), the flagged test helper, any `application*.yml`, compose, k8s, terraform, realm JSON (use env placeholders or k8s Secrets created from .env at deploy time, never committed values). `scripts/package_submission.py` is already fixed; do not reintroduce literals.
+Check: run `python scripts/package_submission.py --dry-run` (must not report secrets) and `gitleaks detect --no-git` if installed; also grep -rnEi "(password|secret|apikey|api_key)\s*[:=]\s*[\"'][^\"'$\{<]{4,}" over tracked files and fix real hits (test-only values must be generated at runtime).
+
+PART B - BFF AS A FIRST-CLASS MODULE
+1. Add `bff` to the root pom `<modules>`; remove any "proposed"/inactive profile; BFF tests run in the normal build.
+2. Server-side session model: BFF is an OAuth2 confidential client (new realm client `triage-bff`, secret from env/k8s Secret), authorization code flow via Spring Security `oauth2Login`, tokens held server-side (Spring Session on the existing Redis, in-memory fallback in tests), browser gets only an HttpOnly, Secure, SameSite=Lax session cookie plus CSRF token. React must hold NO access token (remove token storage and PKCE-in-browser code); it calls `/bff/**` with credentials. BFF relays the token to the gateway. Tests: unauthenticated -> 401/redirect, session cookie flags, CSRF enforced on POST, token never in any response body.
+3. Standard run path: add `bff` and `frontend` to docker-compose.yml, k8s manifests (Deployment, Service, probes, resources, NetworkPolicy), ingress (`/` -> frontend, `/bff` -> bff, `/api` stays on gateway for machine clients), Terraform/deploy scripts, image list for `check_images.py`, Prometheus job, `scripts/smoke_test.py` check via the BFF. Frontend nginx proxies `/bff` to the BFF so the browser uses one origin.
+Check: `mvn -B -ntp -q verify`, `npm ci && npm test && npm run build` in frontend, `kubectl apply --dry-run=client -f` on all manifests.
+
+PART C - AUTOMATED GATES
+1. JaCoCo `check` goal in every module with LINE coverage >= 0.60 failing the build (per bundle); document the number.
+2. CI (`.github/workflows/ci.yml`): dependency-check or Trivy fs with fail on HIGH/CRITICAL, OWASP ZAP baseline scan (`zaproxy/action-baseline`) against the compose stack, gitleaks, CodeQL, docs check job (below).
+3. Public-edge tests: malformed JSON, oversized body (413), unexpected/duplicated headers, missing Content-Type, wrong method, unknown path -> problem+json, never a stack trace.
+4. Structured JSON logs in every service (logback + logstash encoder or Spring Boot 3.5 `logging.structured.format.console=ecs`), with correlationId, traceId, tenantId; one test asserting a log line is valid JSON with these fields.
+5. `scripts/check_docs.py` (create if missing): fails if a relative link in docs/README is broken, a file listed in docs/ENDPOINTS.md is missing, or `gen_endpoints.py` output differs from the committed file. Wire into CI and `evidence.ps1`.
+6. Reusable test data builders (`TestData` builders per module) and parameterized edge/invalid-input tests for ingestion validation, incident dedup and remediation policy.
+
+PART D - ARCHITECTURE EVIDENCE (docs only, must match the real code and manifests; verify by reading them)
+1. `docs/adr/` with ADR-0001..: Kafka event backbone, Keycloak + gateway JWT, shared PostgreSQL with schema-per-service (ADR ONLY, no code change: shared PostgreSQL instance accepted; justify failure isolation (pool limits per service, statement timeouts), ownership (one owning service per table set, no cross-service SQL), tenant_id on every table, backup/restore, and the trigger conditions and steps for moving to database-per-service), Redis idempotency and cache with fallback, tenant model, BFF with server-side session (supersedes any earlier browser-token ADR, mark status Superseded), cloud-native-on-Kubernetes positioning. Each: context, options considered, decision, consequences, status.
+2. `docs/DEPLOYMENT.md`: deployment view mapping every container and every manifest/compose service/Terraform module (table with file paths) and a Mermaid diagram; code-level view per service (package map).
+3. `docs/DB_TUNING.md`: Hikari pool sizes per service (set explicit values in config), indexes and why, expected contention points (incident dedup), Kafka consumer concurrency vs partitions.
+4. `docs/EVENT_GUARANTEES.md`: per topic: key, partitioning/ordering, delivery guarantee (at-least-once + idempotent consumer), consumer, retry/DLT, and degradation when Kafka, Redis or Postgres is down (what each service does).
+5. `docs/RUNBOOKS.md`: alert-by-alert runbook (every Prometheus alert), rollback (`kubectl rollout undo`), backup/restore for PostgreSQL (pg_dump CronJob manifest + restore steps), recovery from DLT replay, broker outage.
+6. Problem statement: measurable targets (e.g. duplicate alerts -80%, mean time to triage < 5 min, unsafe retries -> 0 without approval), explicit in-scope / out-of-scope list (unsupported incident types and environments), and a traceability table outcome -> epic -> story -> service -> test.
+7. `docs/PLAN.md`: release/sprint plan: milestones M1-M6 with sequencing, capacity assumption, why each story landed there, as-built mapping capability -> backlog id -> code path -> test. Link from README.
+8. Slingshot/Backlog.ai: `docs/TOOLCHAIN.md` one page listing tools used (Slingshot-style prompts, Claude Code, Antigravity advisor, Backlog generator, Bodhi workflow) and a table prompt file -> milestone -> artifacts it produced; add `backlog/BOARD.md` showing story status per milestone generated from `backlog/jira-import.csv` (script `backlog/gen_board.py`, rerunnable).
+PART E - MANAGED CLOUD SERVICES (Terraform, never applied)
+Create `infra/terraform/aws/` (modules, not a monolith), AWS provider with NO credentials in code (env / profile only; `skip_credentials_validation` not needed for validate):
+ - `secrets` : AWS Secrets Manager secrets (db password, keycloak client secrets, orchestrator secret) with no secret values in code (`random_password` + sensitive outputs), consumed by the cluster via External Secrets Operator manifest `k8s/overlays/aws/external-secrets.yaml`.
+ - `database`: RDS PostgreSQL (multi-AZ variable, encrypted, backups, parameter group with the tuned settings from docs/DB_TUNING.md, security group).
+ - `cache`: ElastiCache Redis (encryption in transit/at rest).
+ - `queue` (optional but preferred): MSK Serverless or SQS DLQ mirror; if too large, document as future work, do not stub.
+ - `object-store`: S3 bucket for log archive (versioning, encryption, public access block, lifecycle) replacing MinIO; SigV4 archive adapter config via env.
+ - `monitoring`: CloudWatch alarms/log group for the cluster.
+Add `k8s/overlays/aws/` (kustomize) switching DB/Redis/S3/secret endpoints from in-cluster to managed via ConfigMap/ExternalSecret only (no code change in services). `terraform fmt -check`, `terraform init -backend=false`, `terraform validate` must pass for every module and the root; save outputs to `logs/terraform-validate.log` via `scripts/evidence.ps1 -M5`. Add `tflint`/`checkov` to CI (fail on HIGH). Write `docs/CLOUD_NATIVE.md` table: concern -> stand-in -> managed AWS service -> Terraform module path -> overlay key.
+Check: `terraform -chdir=infra/terraform/aws validate`; `kubectl kustomize k8s/overlays/aws` renders.
+
+Finish: update `docs/VERDICT-FIXES.md` with a round-2 section (finding -> fix -> file -> test), `docs/STATUS.md`, README links. Print a final list: Part -> done / not done.

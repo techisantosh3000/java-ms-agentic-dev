@@ -1,0 +1,97 @@
+server:
+  port: 8084
+
+spring:
+  config:
+    # Secrets are files; each file name is the property key (config/secrets.manifest.yaml).
+    import: optional:configtree:/run/secrets/
+  application:
+    name: remediation-service
+  mvc:
+    problemdetails:
+      enabled: true
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/remediation}
+    username: ${DB_USER:remediation}
+    password: ${DB_PASSWORD:}
+    # Sizing: docs/DB_TUNING.md
+    hikari:
+      maximum-pool-size: ${DB_POOL_SIZE:5}
+      minimum-idle: 2
+      connection-timeout: 5000
+      idle-timeout: 600000
+      max-lifetime: 1740000
+      # statement_timeout of every pooled connection, Flyway's included.
+      connection-init-sql: SET statement_timeout = ${DB_STATEMENT_TIMEOUT_MS:30000}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        default_schema: remediation
+  flyway:
+    schemas: remediation
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP:localhost:9092}
+    # Trace context travels in record headers, so one trace spans webhook to notification.
+    template:
+      observation-enabled: true
+    listener:
+      concurrency: ${KAFKA_CONCURRENCY:1}
+      observation-enabled: true
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      acks: all
+      properties:
+        enable.idempotence: true
+    consumer:
+      group-id: remediation-service
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${OIDC_ISSUER:http://localhost:8180/realms/triage}
+
+triage:
+  orchestrator:
+    mode: ${ORCHESTRATOR_MODE:simulated}
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      orchestrator:
+        slidingWindowSize: 10
+        failureRateThreshold: 50
+        waitDurationInOpenState: 30s
+  retry:
+    instances:
+      orchestrator:
+        maxAttempts: 3
+        waitDuration: 1s
+        enableExponentialBackoff: true
+        exponentialBackoffMultiplier: 2
+        # An open circuit stays open for longer than the backoff, so repeating the call cannot help.
+        ignoreExceptions:
+          - io.github.resilience4j.circuitbreaker.CallNotPermittedException
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  tracing:
+    sampling:
+      probability: ${TRACE_SAMPLING:1.0}
+  otlp:
+    tracing:
+      endpoint: ${OTLP_ENDPOINT:http://localhost:4318/v1/traces}
+
+logging:
+  structured:
+    format:
+      console: ${LOG_FORMAT:ecs}

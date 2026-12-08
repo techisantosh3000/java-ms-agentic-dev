@@ -1,0 +1,176 @@
+openapi: 3.0.3
+info:
+  title: Incident Service API
+  version: 1.0.0
+  description: Incident aggregate queries and lifecycle commands.
+  license: { name: Proprietary, url: https://www.publicissapient.com }
+servers:
+  - url: http://localhost:8080
+    description: Via API Gateway
+security:
+  - bearerAuth: []
+tags:
+  - name: Incidents
+    description: Incidents operations
+paths:
+  /api/v1/incidents:
+    get:
+      tags: [Incidents]
+      operationId: listIncidents
+      summary: List incidents (VIEWER+)
+      parameters:
+        - { name: status, in: query, schema: { $ref: '#/components/schemas/IncidentStatus' } }
+        - { name: pipelineId, in: query, schema: { type: string } }
+        - { name: page, in: query, schema: { type: integer, minimum: 0, default: 0 } }
+        - { name: size, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 20 } }
+      responses:
+        '200':
+          description: Page of incidents
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/IncidentPage' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+  /api/v1/incidents/{id}:
+    parameters:
+      - $ref: '#/components/parameters/IncidentId'
+    get:
+      tags: [Incidents]
+      operationId: getIncident
+      summary: Get incident with occurrences (VIEWER+)
+      responses:
+        '200':
+          description: Incident
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/IncidentDetail' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+  /api/v1/incidents/{id}/resolve:
+    parameters:
+      - $ref: '#/components/parameters/IncidentId'
+    post:
+      tags: [Incidents]
+      operationId: resolveIncident
+      summary: Manually resolve (ENGINEER+); optionally saves a known fix
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ResolveRequest' }
+      responses:
+        '200':
+          description: Resolved
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Incident' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+  /api/v1/incidents/{id}/dismiss:
+    parameters:
+      - $ref: '#/components/parameters/IncidentId'
+    post:
+      tags: [Incidents]
+      operationId: dismissIncident
+      summary: Dismiss (ADMIN)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reason]
+              properties:
+                reason: { type: string, minLength: 3, maxLength: 500 }
+      responses:
+        '200':
+          description: Dismissed
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Incident' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
+  parameters:
+    IncidentId:
+      name: id
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+  schemas:
+    IncidentStatus:
+      type: string
+      enum: [OPEN, DIAGNOSED, REMEDIATING, RESOLVED, DISMISSED]
+    RootCauseCategory:
+      type: string
+      enum: [SCHEMA_DRIFT, DATA_QUALITY, UPSTREAM_DELAY, TRANSIENT_INFRA, RESOURCE_EXHAUSTION, AUTH_PERMISSION, CODE_DEFECT, UNKNOWN]
+    Incident:
+      type: object
+      required: [id, fingerprint, orchestrator, pipelineId, taskId, status, severity, occurrenceCount, openedAt]
+      properties:
+        id: { type: string, format: uuid }
+        fingerprint: { type: string }
+        orchestrator: { type: string }
+        pipelineId: { type: string }
+        taskId: { type: string }
+        status: { $ref: '#/components/schemas/IncidentStatus' }
+        severity: { type: string, enum: [LOW, MEDIUM, HIGH, CRITICAL] }
+        occurrenceCount: { type: integer, minimum: 1 }
+        rootCauseCategory: { $ref: '#/components/schemas/RootCauseCategory' }
+        confidence: { type: number, minimum: 0, maximum: 1 }
+        openedAt: { type: string, format: date-time }
+        diagnosedAt: { type: string, format: date-time, nullable: true }
+        resolvedAt: { type: string, format: date-time, nullable: true }
+    Occurrence:
+      type: object
+      properties:
+        eventId: { type: string, format: uuid }
+        runId: { type: string }
+        errorMessage: { type: string }
+        failedAt: { type: string, format: date-time }
+    IncidentDetail:
+      allOf:
+        - $ref: '#/components/schemas/Incident'
+        - type: object
+          properties:
+            occurrences:
+              type: array
+              items: { $ref: '#/components/schemas/Occurrence' }
+    IncidentPage:
+      type: object
+      required: [content, page, size, totalElements]
+      properties:
+        content:
+          type: array
+          items: { $ref: '#/components/schemas/Incident' }
+        page: { type: integer }
+        size: { type: integer }
+        totalElements: { type: integer, format: int64 }
+    ResolveRequest:
+      type: object
+      required: [resolution]
+      properties:
+        resolution: { type: string, minLength: 3, maxLength: 2000 }
+        saveAsKnownFix: { type: boolean, default: false }
+        confirmedCategory: { $ref: '#/components/schemas/RootCauseCategory' }
+    Problem:
+      type: object
+      required: [type, title, status]
+      properties:
+        type: { type: string, format: uri }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+        correlationId: { type: string }
+  responses:
+    Problem:
+      description: Error (RFC 7807)
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }

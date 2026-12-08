@@ -1,0 +1,30 @@
+# Copy to terraform.tfvars (git-ignored). The deploy scripts do this when the file is missing.
+# These are placeholders for a local cluster only: never reuse them, never commit terraform.tfvars.
+
+# PostgreSQL (applied when the database volume is first created)
+postgres_password        = "<change-me>"
+incident_db_password     = "<change-me>"
+diagnosis_db_password    = "<change-me>"
+remediation_db_password  = "<change-me>"
+notification_db_password = "<change-me>"
+
+# Keycloak (applied when the realm is first imported)
+keycloak_admin_user        = "admin"
+keycloak_admin_password    = "<change-me>"
+orchestrator_client_secret = "<change-me>"
+triage_dev_password        = "<change-me>"
+
+# Optional: Prometheus and Grafana (needs extra memory)
+enable_observability   = false
+grafana_admin_password = "<change-me>"
+
+# Optional: Slack incoming webhook (also set SLACK_ENABLED in k8s/base/configmap.yaml)
+slack_webhook_url = ""
+
+# Optional: create the ghcr-pull secret for k8s/overlays/registry
+# registry_username = ""
+# registry_password = ""
+
+# Optional: other cluster access than ~/.kube/config, context rancher-desktop
+# kubeconfig_path = "~/.kube/config"
+# kube_context    = "rancher-desktop"
